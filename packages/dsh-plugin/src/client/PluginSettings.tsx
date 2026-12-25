@@ -1,0 +1,213 @@
+/**
+ * Native Settings UI for `@jonge/dsh-intelligent-ui`, mounted in the
+ * DeepSeek Harness Plugin Manager slot `plugins.bundle.config`.
+ *
+ * Reads and persists live volatile Host settings via `ctx.configForms.get('intelligent-ui')`.
+ */
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { DEFAULT_CONFIG, type IntelligentUiConfigSnapshot } from '../shared.js'
+
+export type ConfigFormPathOp =
+  | { op: 'set'; path: readonly string[]; value: unknown }
+  | { op: 'unset'; path: readonly string[] }
+
+export interface ConfigFormSnapshotLike<T> {
+  status: 'loading' | 'ready' | 'unavailable'
+  value?: T
+  writable: boolean
+}
+
+export interface ConfigFormLike<T> {
+  getSnapshot(): ConfigFormSnapshotLike<T>
+  subscribe(listener: () => void): () => void
+  set(field: string, value: unknown): Promise<boolean>
+  mutate(ops: readonly ConfigFormPathOp[]): Promise<boolean>
+}
+
+export interface PluginSettingsProps {
+  form?: ConfigFormLike<IntelligentUiConfigSnapshot>
+  subscribeForm?: (listener: () => void) => () => void
+  getFormVersion?: () => number
+}
+
+const UNAVAILABLE_SNAP: ConfigFormSnapshotLike<IntelligentUiConfigSnapshot> = {
+  status: 'unavailable',
+  value: undefined,
+  writable: false,
+}
+
+const noopSubscribe = () => () => {}
+const zeroVersion = () => 0
+
+interface SettingRowSpec {
+  key: string
+  title: string
+  description: string
+  checked: boolean
+  dimWhenDisabled?: boolean
+  onToggle: (next: boolean) => Promise<boolean>
+}
+
+export function PluginSettings({ form, subscribeForm, getFormVersion }: PluginSettingsProps) {
+  // Re-render when the client lazily attaches `configForm` after initial mount.
+  useSyncExternalStore(subscribeForm ?? noopSubscribe, getFormVersion ?? zeroVersion, getFormVersion ?? zeroVersion)
+
+  const snap = useSyncExternalStore(
+    form ? (listener) => form.subscribe(listener) : noopSubscribe,
+    () => (form ? form.getSnapshot() : UNAVAILABLE_SNAP),
+    () => (form ? form.getSnapshot() : UNAVAILABLE_SNAP),
+  )
+
+  const [savingKey, setSavingKey] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const showNotice = (text: string, tone: 'ok' | 'error', autoClearMs?: number) => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    setStatusNotice({ text, tone })
+    if (autoClearMs) {
+      timerRef.current = setTimeout(() => {
+        setStatusNotice(null)
+        timerRef.current = null
+      }, autoClearMs)
+    }
+  }
+
+  if (!form || snap.status === 'unavailable') {
+    return (
+      <div className="dsh-iui-root dsh-iui-settings">
+        <div className="dsh-iui-settings-head">
+          <h3 className="dsh-iui-settings-title">智能 UI 配置</h3>
+        </div>
+        <p className="dsh-iui-settings-empty">暂未连接到插件配置服务，请确认插件已启用。</p>
+      </div>
+    )
+  }
+
+  const raw = snap.value
+  const current: IntelligentUiConfigSnapshot = {
+    enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : DEFAULT_CONFIG.enabled,
+    showSourceToggle:
+      typeof raw?.showSourceToggle === 'boolean' ? raw.showSourceToggle : DEFAULT_CONFIG.showSourceToggle,
+    packs: {
+      general: typeof raw?.packs?.general === 'boolean' ? raw.packs.general : DEFAULT_CONFIG.packs.general,
+      bi: typeof raw?.packs?.bi === 'boolean' ? raw.packs.bi : DEFAULT_CONFIG.packs.bi,
+      ...(raw?.packs ?? {}),
+    },
+  }
+
+  const isDisabled = snap.status === 'loading' || !snap.writable || savingKey !== null
+
+  const runUpdate = async (rowKey: string, task: () => Promise<boolean>) => {
+    setSavingKey(rowKey)
+    setStatusNotice(null)
+    try {
+      const ok = await task()
+      if (ok) {
+        showNotice('已保存', 'ok', 1800)
+      } else {
+        showNotice('保存失败，请重试', 'error')
+      }
+    } catch {
+      showNotice('保存失败，请重试', 'error')
+    } finally {
+      setSavingKey(null)
+    }
+  }
+
+  const rows: SettingRowSpec[] = [
+    {
+      key: 'enabled',
+      title: '启用智能 UI',
+      description: '开启后渲染对话中的 dsh-ui / iui 交互组件并注入系统提示词',
+      checked: current.enabled,
+      onToggle: (next) => form.set('enabled', next),
+    },
+    {
+      key: 'packs.general',
+      title: '通用对话组件包 (general)',
+      description: '时间线、步骤条、对比、表单滑块、Quiz、受控沙盒 HTML 等 31 个通用原语',
+      checked: current.packs.general,
+      dimWhenDisabled: true,
+      onToggle: (next) => form.mutate([{ op: 'set', path: ['packs', 'general'], value: next }]),
+    },
+    {
+      key: 'packs.bi',
+      title: 'BI 数据分析组件包 (bi)',
+      description: 'KPI 网格、交互交叉筛选图表、瀑布图、热力图、明细表、SQL 下钻（关闭后零 Token 开销）',
+      checked: current.packs.bi,
+      dimWhenDisabled: true,
+      onToggle: (next) => form.mutate([{ op: 'set', path: ['packs', 'bi'], value: next }]),
+    },
+    {
+      key: 'showSourceToggle',
+      title: '显示「源码」调试按钮',
+      description: '在组件右上角悬浮工具栏显示「源码」切换按钮，独立于全局代码工作视图',
+      checked: current.showSourceToggle,
+      dimWhenDisabled: true,
+      onToggle: (next) => form.set('showSourceToggle', next),
+    },
+  ]
+
+  let badgeText: string | null = null
+  let badgeClass = 'dsh-iui-settings-badge'
+  if (savingKey !== null) {
+    badgeText = '保存中…'
+  } else if (statusNotice) {
+    badgeText = statusNotice.text
+    badgeClass += statusNotice.tone === 'ok' ? ' dsh-iui-settings-badge--ok' : ' dsh-iui-settings-badge--error'
+  } else if (snap.status === 'ready' && !snap.writable) {
+    badgeText = '只读模式'
+    badgeClass += ' dsh-iui-settings-badge--muted'
+  }
+
+  return (
+    <div className="dsh-iui-root dsh-iui-settings">
+      <div className="dsh-iui-settings-head">
+        <h3 className="dsh-iui-settings-title">智能 UI 配置</h3>
+        {badgeText ? (
+          <span className={badgeClass} role="status" aria-live="polite">
+            {badgeText}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="dsh-iui-settings-list">
+        {rows.map((row) => (
+          <div
+            key={row.key}
+            className="dsh-iui-settings-row"
+            data-dimmed={row.dimWhenDisabled && !current.enabled ? 'true' : undefined}
+          >
+            <div className="dsh-iui-settings-meta">
+              <div className="dsh-iui-settings-label">{row.title}</div>
+              <div className="dsh-iui-settings-desc">{row.description}</div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={row.checked}
+              aria-label={row.title}
+              disabled={isDisabled}
+              className="dsh-iui-settings-switch"
+              onClick={() => {
+                void runUpdate(row.key, () => row.onToggle(!row.checked))
+              }}
+            >
+              <span className="dsh-iui-settings-switch-thumb" aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

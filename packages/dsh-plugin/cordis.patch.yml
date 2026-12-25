@@ -1,0 +1,9 @@
+- insert:
+    - id: intelligent-ui
+      name: '@jonge/dsh-intelligent-ui'
+      config:
+        enabled: true
+        packs:
+          general: true
+          bi: true
+        showSourceToggle: false

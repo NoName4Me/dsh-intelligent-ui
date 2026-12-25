@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: 'Publish @jonge/dsh-intelligent-ui to npmjs (requires NPM_TRUSTED_PUBLISHING=true or NPM_TOKEN secret)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Pack @jonge/dsh-intelligent-ui and verify no workspace:* residue
+        shell: bash
+        run: |
+          mkdir -p packages/dsh-plugin/dist
+          pnpm --filter @jonge/dsh-intelligent-ui pack --pack-destination ./dist
+          TARBALL=$(ls packages/dsh-plugin/dist/*.tgz | head -n 1)
+          echo "Inspecting ${TARBALL}"
+          tar -xOf "${TARBALL}" package/package.json > /tmp/packed-pkg.json
+          cat /tmp/packed-pkg.json
+          if grep -q "workspace:" /tmp/packed-pkg.json; then
+            echo "::error::Packed package.json still contains workspace:* references!"
+            exit 1
+          fi
+      - name: Generate release notes
+        shell: bash
+        run: |
+          TGZ=$(basename packages/dsh-plugin/dist/*.tgz)
+          TAG="${GITHUB_REF_NAME}"
+          BASE_URL="https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/${TAG}"
+          {
+            echo "## 安装命令"
+            echo ""
+            echo "### 方式一：GitHub Release 直链（零配置）"
+            echo '```bash'
+            echo "dsh plugin --profile web add ${BASE_URL}/${TGZ}"
+            echo '```'
+            echo ""
+            echo "### 方式二：npmjs（发布后可用）"
+            echo '```bash'
+            echo "dsh plugin --profile web add @jonge/dsh-intelligent-ui"
+            echo '```'
+            echo ""
+            echo "产物已内联全部 \`@dsh-iui/*\` 工作区包与 \`zod\`，无 \`workspace:*\` 残留。"
+          } > release-notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: packages/dsh-plugin/dist/*.tgz
+          body_path: release-notes.md
+          generate_release_notes: true
+
+  publish-npm:
+    needs: release
+    if: github.event_name == 'push' || inputs.publish_npm == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: 'https://registry.npmjs.org'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - name: Publish to npmjs (Trusted Publishing OIDC or NPM_TOKEN)
+        shell: bash
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+        run: |
+          cd packages/dsh-plugin
+          if [ "${TRUSTED}" = "true" ]; then
+            echo "Publishing via npm Trusted Publishing (OIDC)..."
+            unset NODE_AUTH_TOKEN
+            npm publish --provenance --access public
+          elif [ -n "${NPM_TOKEN}" ]; then
+            echo "Publishing via NPM_TOKEN secret..."
+            NODE_AUTH_TOKEN="${NPM_TOKEN}" npm publish --provenance --access public
+          else
+            echo "::notice::Skipping npm publish: neither vars.NPM_TRUSTED_PUBLISHING=true nor secrets.NPM_TOKEN is configured."
+          fi

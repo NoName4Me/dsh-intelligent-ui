@@ -1,0 +1,35 @@
+{
+  "name": "dsh-intelligent-ui-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.7",
+  "scripts": {
+    "dev": "node scripts/dev-dsh.mjs",
+    "dev:playground": "pnpm --filter @dsh-iui/playground dev",
+    "build": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @jonge/dsh-intelligent-ui build && pnpm --filter @dsh-iui/playground build",
+    "build:packages": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @jonge/dsh-intelligent-ui build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck",
+    "dsh:check": "dsh web --patch ./dsh-dev.patch.yml --dump-config",
+    "dsh:dev": "node scripts/dev-dsh.mjs",
+    "install:dsh": "dsh plugin --profile web add link:./packages/dsh-plugin",
+    "uninstall:dsh": "dsh plugin --profile web remove @jonge/dsh-intelligent-ui"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.24.2",
+    "jsdom": "^25.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8",
+    "zod": "^3.24.2"
+  }
+}

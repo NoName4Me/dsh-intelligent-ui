@@ -1,0 +1,13 @@
+# Non-invasive local dev overlay for DeepSeek Harness (dsh 0.3.0+).
+# Usage: dsh web --patch ./dsh-dev.patch.yml
+#
+# This does NOT modify ~/.dsh/profiles/web.
+- insert:
+    - id: intelligent-ui
+      name: /Users/liuhongmei/jonge/self/dsh-intelligent-ui/packages/dsh-plugin/lib/index.js
+      config:
+        enabled: true
+        packs:
+          general: true
+          bi: true
+        showSourceToggle: false
