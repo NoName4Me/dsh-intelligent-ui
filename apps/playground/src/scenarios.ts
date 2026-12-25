@@ -7,7 +7,92 @@ export interface Scenario {
   code: string
 }
 
+const REGIONS = ['华东', '华南', '华北', '西南'] as const
+const CHANNELS = ['自然流量', '信息流', '老客裂变'] as const
+const MONTHS = ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12'] as const
+
+export const PLAYGROUND_DATASETS: Record<string, Array<Record<string, unknown>>> = {
+  q4_orders: MONTHS.flatMap((month, mIdx) =>
+    REGIONS.flatMap((region, rIdx) =>
+      CHANNELS.map((channel, cIdx) => {
+        const baseGmv = 92000 + (3 - rIdx) * 28000 + (2 - cIdx) * 21000 + mIdx * 14000
+        const orders = 180 + (3 - rIdx) * 55 + (2 - cIdx) * 42 + mIdx * 24
+        const convRate = Number((3.6 + (2 - cIdx) * 0.9 + (mIdx % 3) * 0.25 - rIdx * 0.12).toFixed(1))
+        return {
+          month,
+          region,
+          channel,
+          tier: cIdx === 2 ? '老客' : '新客',
+          gmv: baseGmv,
+          orders,
+          convRate,
+        }
+      }),
+    ),
+  ),
+}
+
 export const SCENARIOS: Scenario[] = [
+  {
+    id: 'bi-dataset-bridge',
+    title: 'BI · dataset("q4_orders") 零内联数据桥接',
+    badge: 'dataset()',
+    description: '60 行宿主机数据集通过 dataset("q4_orders") 注入，LLM 零 JSON 搬运即可完成筛选、透视与分页导出。',
+    requiresPacks: ['general', 'bi'],
+    code: `const [region, setRegion] = useState("全部")
+const allRows = dataset("q4_orders")
+const rows = region === "全部" ? allRows : allRows.filter(r => r.region === region)
+const totalGmv = rows.reduce((sum, r) => sum + r.gmv, 0)
+const totalOrders = rows.reduce((sum, r) => sum + r.orders, 0)
+const avgCvr = rows.length > 0 ? rows.reduce((sum, r) => sum + r.convRate, 0) / rows.length : 0
+
+<Stack gap="md">
+  <FilterBar
+    filters={[
+      { key: "region", label: "大区", value: region, options: ["全部", "华东", "华南", "华北", "西南"], onChange: (v) => setRegion(v) }
+    ]}
+    onReset={() => setRegion("全部")}
+  />
+  <KpiGrid items={[
+    { label: "汇总 GMV", value: totalGmv, format: "currency", delta: \`\${rows.length} 行数据\`, trend: "up" },
+    { label: "总订单量", value: totalOrders, format: "raw", delta: "来自宿主机", trend: "flat" },
+    { label: "平均转化率", value: avgCvr, format: "percent", delta: "实时重算", trend: "up" }
+  ]} />
+  <PivotTable
+    title="月份 × 渠道透视（源自 dataset）"
+    defaultRowDim="month"
+    defaultColDim="channel"
+    defaultMeasure="gmv"
+    defaultAgg="sum"
+    dimensions={[
+      { key: "month", label: "月份" },
+      { key: "region", label: "大区" },
+      { key: "channel", label: "渠道" },
+      { key: "tier", label: "客群" }
+    ]}
+    measures={[
+      { key: "gmv", label: "GMV", format: "currency" },
+      { key: "orders", label: "订单数", format: "raw" }
+    ]}
+    rows={rows}
+  />
+  <DataTable
+    title="原始订单明细（共 60 行，分页 8 行 / 导出 CSV）"
+    pageSize={8}
+    exportable
+    searchable
+    columns={[
+      { key: "month", label: "月份", type: "text" },
+      { key: "region", label: "大区", type: "text" },
+      { key: "channel", label: "渠道", type: "text" },
+      { key: "gmv", label: "GMV", type: "currency" },
+      { key: "orders", label: "订单量", type: "number" },
+      { key: "convRate", label: "转化率", type: "percent" }
+    ]}
+    rows={rows}
+  />
+</Stack>`,
+  },
   {
     id: 'general-calculator',
     title: 'General · 房贷试算器（Editorial）',
@@ -275,6 +360,299 @@ draw();
     rowCount={4}
     latencyMs={38}
     sql="SELECT region, SUM(gmv) AS gmv, COUNT(DISTINCT order_id) AS orders, ROUND(AVG(converted) * 100, 1) AS conv FROM dwd_orders WHERE quarter = '2026Q4' GROUP BY region ORDER BY gmv DESC;"
+  />
+</Stack>`,
+  },
+  {
+    id: 'bi-deep-analytics',
+    title: 'BI · 深度归因与透视看板',
+    badge: 'pack-bi 0.3',
+    description: 'InsightCard + MetricTree + 双轴 Combo / Scatter 象限图 + BulletChart + PivotTable + CohortTable + SankeyChart。',
+    requiresPacks: ['general', 'bi'],
+    code: `<Stack gap="md">
+  <InsightCard
+    severity="warning"
+    title="华南转化率连续两周低于目标"
+    summary="整体 GMV 环比增长 14.2%，但华南付费转化率回落 0.8pt，拖累新增贡献；建议优先排查信息流落地页跳出率。"
+    metricDelta="-0.8pt"
+    drivers={[
+      { label: "华南信息流落地页跳出率上升", impact: "-0.5pt", direction: "down" },
+      { label: "华东老客复购客单价提升", impact: "+¥36", direction: "up" },
+      { label: "搜索自然流量占比保持稳定", impact: "0.0pt", direction: "flat" }
+    ]}
+    drilldownPrompt="请按渠道与设备拆解华南新客落地页近两周跳出率变化"
+  />
+
+  <MetricTree
+    title="Q4 GMV 核心驱动拆解（杜邦树）"
+    root={{
+      id: "gmv", label: "总 GMV", value: 1680000, format: "currency", delta: "+18.4%", trend: "up", operator: "=",
+      children: [
+        {
+          id: "uv", label: "访客数 UV", value: 92000, format: "compact", delta: "+12.1%", trend: "up", share: 100,
+          children: [
+            { id: "uv_org", label: "自然流量", value: 54000, format: "compact", delta: "+8.5%", trend: "up", share: 59 },
+            { id: "uv_paid", label: "信息流投放", value: 38000, format: "compact", delta: "+17.6%", trend: "up", share: 41 }
+          ]
+        },
+        { id: "cvr", label: "付费转化率", value: 4.8, format: "percent", delta: "-0.3pt", trend: "down", operator: "×" },
+        { id: "aov", label: "客单价 AOV", value: 380, format: "currency", delta: "+5.9%", trend: "up", operator: "×" }
+      ]
+    }}
+  />
+
+  <Grid columns={2} gap="md">
+    <Chart
+      type="combo"
+      title="月度 GMV 与转化率双轴对比"
+      subtitle="含目标转化率基准线"
+      xKey="month"
+      referenceLine={{ value: 4.5, label: "目标 4.5%", axis: "right" }}
+      series={[
+        { key: "gmv", label: "GMV(万)", chartType: "bar", yAxis: "left" },
+        { key: "cvr", label: "转化率(%)", chartType: "line", yAxis: "right" }
+      ]}
+      data={[
+        { month: "9月", gmv: 340, cvr: 4.4 },
+        { month: "10月", gmv: 410, cvr: 4.7 },
+        { month: "11月", gmv: 495, cvr: 5.2 },
+        { month: "12月", gmv: 435, cvr: 4.1 }
+      ]}
+    />
+
+    <Chart
+      type="scatter"
+      title="渠道 CAC vs LTV 四象限气泡图"
+      subtitle="气泡大小代表月活规模"
+      xKey="cac"
+      yKey="ltv"
+      sizeKey="users"
+      quadrantLabels={{
+        topLeft: "黄金放量区",
+        topRight: "高投入高回报",
+        bottomLeft: "低效观察区",
+        bottomRight: "亟待止损区"
+      }}
+      data={[
+        { name: "搜索自然", cac: 65, ltv: 920, users: 18000 },
+        { name: "老客裂变", cac: 48, ltv: 840, users: 11000 },
+        { name: "视频号", cac: 145, ltv: 780, users: 14500 },
+        { name: "信息流", cac: 210, ltv: 460, users: 16200 },
+        { name: "地推合作", cac: 180, ltv: 380, users: 6400 }
+      ]}
+    />
+  </Grid>
+
+  <BulletChart
+    title="Q4 OKR 核心目标达成度"
+    subtitle="灰色底带表示及格 / 良好 / 优秀区间"
+    items={[
+      { label: "年度营收", subtitle: "目标 ¥160万", actual: 1680000, target: 1600000, format: "currency" },
+      { label: "付费转化率", subtitle: "目标 5.0%", actual: 4.8, target: 5.0, max: 7, format: "percent" },
+      { label: "新客复购率", subtitle: "目标 35%", actual: 26.5, target: 35, max: 50, format: "percent" }
+    ]}
+  />
+
+  <PivotTable
+    title="大区 × 渠道多维透视分析"
+    defaultRowDim="region"
+    defaultColDim="channel"
+    defaultMeasure="gmv"
+    defaultAgg="sum"
+    dimensions={[
+      { key: "region", label: "大区" },
+      { key: "channel", label: "渠道" },
+      { key: "tier", label: "客群" }
+    ]}
+    measures={[
+      { key: "gmv", label: "GMV", format: "currency" },
+      { key: "orders", label: "订单数", format: "raw" }
+    ]}
+    rows={[
+      { region: "华东", channel: "自然流量", tier: "企业", gmv: 280000, orders: 620 },
+      { region: "华东", channel: "信息流", tier: "个人", gmv: 190000, orders: 510 },
+      { region: "华南", channel: "自然流量", tier: "企业", gmv: 210000, orders: 490 },
+      { region: "华南", channel: "信息流", tier: "个人", gmv: 130000, orders: 380 },
+      { region: "华北", channel: "自然流量", tier: "企业", gmv: 170000, orders: 410 },
+      { region: "华北", channel: "信息流", tier: "个人", gmv: 110000, orders: 300 }
+    ]}
+  />
+
+  <CohortTable
+    title="月度注册用户留存队列"
+    subtitle="底部自动计算样本加权平均留存"
+    periods={["M0", "M1", "M2", "M3", "M4"]}
+    cohorts={[
+      { label: "2026-08", size: 4200, values: [100, 62.4, 51.8, 46.2, 43.1] },
+      { label: "2026-09", size: 5100, values: [100, 64.1, 53.5, 48.0, null] },
+      { label: "2026-10", size: 6400, values: [100, 67.2, 56.4, null, null] },
+      { label: "2026-11", size: 7300, values: [100, 69.8, null, null, null] }
+    ]}
+  />
+
+  <SankeyChart
+    title="流量归因与付费转化流向"
+    subtitle="悬停高亮对应路径"
+    height={250}
+    nodes={[
+      { id: "org", label: "自然搜索", stage: 0 },
+      { id: "paid", label: "信息流", stage: 0 },
+      { id: "lp", label: "产品落地页", stage: 1 },
+      { id: "trial", label: "试用注册", stage: 1 },
+      { id: "pay", label: "正式付费", stage: 2 },
+      { id: "churn", label: "流失退出", stage: 2 }
+    ]}
+    links={[
+      { source: "org", target: "lp", value: 420 },
+      { source: "org", target: "trial", value: 180 },
+      { source: "paid", target: "lp", value: 310 },
+      { source: "paid", target: "trial", value: 90 },
+      { source: "lp", target: "pay", value: 240 },
+      { source: "lp", target: "churn", value: 490 },
+      { source: "trial", target: "pay", value: 170 },
+      { source: "trial", target: "churn", value: 100 }
+    ]}
+  />
+</Stack>`,
+  },
+  {
+    id: 'devops-war-room',
+    title: 'DevTools & Ops · 故障作战室',
+    badge: 'pack-devops',
+    description: 'ServiceTopology + TraceWaterfall + MetricTimeSeries + SloCard + LogViewer + ApiInspector + FileTree + SchemaErd + Runbook。',
+    requiresPacks: ['general', 'devops'],
+    code: `<Stack gap="md">
+  <SloCard items={[
+    { name: "Checkout API 可用性", service: "checkout-svc", target: 99.9, current: 99.42, window: "30d", burnRate: 5.8, status: "breached" },
+    { name: "Payment P99 < 400ms", service: "payment-svc", target: 99.5, current: 99.18, window: "30d", burnRate: 2.3, status: "warning" },
+    { name: "Inventory 读取可用性", service: "inventory-svc", target: 99.95, current: 99.97, window: "30d", burnRate: 0.4, status: "healthy" }
+  ]} />
+
+  <MetricTimeSeries
+    title="Checkout P99 延迟（部署回归监控）"
+    unit="ms"
+    xKey="t"
+    series={[
+      { key: "p99", label: "P99" },
+      { key: "p50", label: "P50" }
+    ]}
+    thresholds={[{ value: 400, label: "SLO 阈值 400ms", tone: "danger" }]}
+    annotations={[{ x: "14:10", label: "deploy v2.8.1", tone: "warning" }]}
+    data={[
+      { t: "14:00", p99: 185, p50: 62 },
+      { t: "14:05", p99: 196, p50: 65 },
+      { t: "14:10", p99: 210, p50: 71 },
+      { t: "14:15", p99: 680, p50: 194 },
+      { t: "14:20", p99: 745, p50: 218 },
+      { t: "14:25", p99: 712, p50: 205 }
+    ]}
+  />
+
+  <ServiceTopology
+    title="Checkout 服务依赖拓扑"
+    nodes={[
+      { id: "gw", label: "api-gateway", kind: "gateway", status: "healthy", metrics: { rps: "4.2k", p99: "240ms" } },
+      { id: "chk", label: "checkout-svc", kind: "service", status: "degraded", metrics: { rps: "1.1k", p99: "745ms", errorRate: "4.8%" } },
+      { id: "inv", label: "inventory-svc", kind: "service", status: "down", metrics: { rps: "980", p99: "1.9s", errorRate: "12.4%" } },
+      { id: "db", label: "orders-pg", kind: "db", status: "healthy", metrics: { conn: "88/100" } }
+    ]}
+    edges={[
+      { from: "gw", to: "chk", label: "gRPC", status: "degraded" },
+      { from: "chk", to: "inv", label: "lock_sku", status: "down" },
+      { from: "chk", to: "db", label: "SQL", status: "healthy" }
+    ]}
+  />
+
+  <TraceWaterfall
+    title="慢链路 Trace tr-9f3a"
+    spans={[
+      { id: "1", name: "POST /v2/orders", service: "api-gateway", startMs: 0, durationMs: 2014, status: "error", depth: 0 },
+      { id: "2", name: "create_order", service: "checkout-svc", startMs: 18, durationMs: 1978, status: "error", depth: 1 },
+      { id: "3", name: "lock_inventory", service: "inventory-svc", startMs: 42, durationMs: 1920, status: "error", depth: 2, detail: "Deadlock wait timeout on sku_locks" },
+      { id: "4", name: "emit_event", service: "checkout-svc", startMs: 1968, durationMs: 22, status: "ok", depth: 2 }
+    ]}
+  />
+
+  <ApiInspector
+    method="POST"
+    url="https://api.example.com/v2/orders"
+    status={504}
+    latencyMs={2014}
+    requestHeaders={{ "content-type": "application/json", "x-trace-id": "tr-9f3a" }}
+    requestBody={{ sku: "PRO-ANNUAL", qty: 1, region: "ap-east-1" }}
+    responseBody={{ error: "upstream_timeout", traceId: "tr-9f3a", retryable: true }}
+  />
+
+  <LogViewer
+    title="inventory-svc 错误日志"
+    defaultLevel="ERROR"
+    entries={[
+      { timestamp: "14:15:03.112", level: "error", service: "inventory-svc", message: "Lock wait timeout exceeded; try restarting transaction", stack: "at LockManager.acquire (src/lock.ts:88)\\nat OrderHandler.post (src/orders.ts:41)" },
+      { timestamp: "14:15:04.008", level: "warn", service: "checkout-svc", message: "Retry attempt 2/3 for inventory-svc lock_sku" },
+      { timestamp: "14:15:05.320", level: "info", service: "api-gateway", message: "Circuit breaker half-open for checkout-svc" }
+    ]}
+  />
+
+  <Grid columns={2} gap="md">
+    <FileTree
+      title="相关 PR 变更文件 (#1482)"
+      rootLabel="services/"
+      nodes={[
+        {
+          path: "services/inventory",
+          name: "inventory",
+          kind: "dir",
+          children: [
+            { path: "services/inventory/src/lock.ts", name: "lock.ts", kind: "file", status: "modified", additions: 42, deletions: 18, note: "引入批量行锁逻辑" },
+            { path: "services/inventory/src/orders.ts", name: "orders.ts", kind: "file", status: "warning", additions: 12, deletions: 3, note: "事务未按 SKU ID 排序" }
+          ]
+        },
+        { path: "services/checkout/deploy.yaml", name: "deploy.yaml", kind: "file", status: "modified", additions: 4, deletions: 4 }
+      ]}
+    />
+
+    <SchemaErd
+      title="库存锁核心表关系"
+      tables={[
+        {
+          name: "orders",
+          description: "订单主表",
+          columns: [
+            { name: "id", type: "uuid", pk: true },
+            { name: "sku_id", type: "uuid", fk: "skus.id" },
+            { name: "status", type: "varchar(24)" }
+          ]
+        },
+        {
+          name: "skus",
+          description: "商品库存",
+          columns: [
+            { name: "id", type: "uuid", pk: true },
+            { name: "available", type: "int" }
+          ]
+        },
+        {
+          name: "sku_locks",
+          description: "行级锁流水",
+          columns: [
+            { name: "id", type: "bigserial", pk: true },
+            { name: "order_id", type: "uuid", fk: "orders.id" },
+            { name: "sku_id", type: "uuid", fk: "skus.id" }
+          ]
+        }
+      ]}
+    />
+  </Grid>
+
+  <Runbook
+    title="Checkout P99 延迟飙升应急处置"
+    severity="sev1"
+    incidentId="INC-2048"
+    steps={[
+      { id: "s1", title: "回滚 checkout-svc 至 v2.8.0", command: "kubectl rollout undo deploy/checkout-svc -n prod", dangerous: true, detail: "执行前需值班负责人审批确认。" },
+      { id: "s2", title: "清理卡死超过 30s 的锁会话", command: "psql -c \\"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE wait_event_type='Lock';\\"", dangerous: true },
+      { id: "s3", title: "观测 5 分钟确认 P99 回落至 400ms 以下", detail: "关注 MetricTimeSeries 与 SLO 燃烧率恢复情况。" }
+    ]}
   />
 </Stack>`,
   },

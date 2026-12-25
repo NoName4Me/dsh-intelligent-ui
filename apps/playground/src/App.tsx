@@ -1,22 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   compileSystemPrompt,
+  inferDatasetColumns,
   IntelligentUiRenderer,
   PackRegistry,
   parseIntelligentUi,
+  type DatasetSummary,
+  type PromptDisclosureMode,
   type UiActionEvent,
 } from '@dsh-iui/core'
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
-import { SCENARIOS } from './scenarios'
+import { devopsPack } from '@dsh-iui/pack-devops'
+import { PLAYGROUND_DATASETS, SCENARIOS } from './scenarios'
 
 type RightTab = 'preview' | 'prompt' | 'source'
+
+const SIMULATED_TOOLS = ['postgres_query', 'kubectl_logs', 'github_pr_diff'] as const
+
+const DATASET_SUMMARIES: DatasetSummary[] = Object.entries(PLAYGROUND_DATASETS).map(([id, rows]) => ({
+  id,
+  title: '2026 下半年大区渠道订单',
+  source: 'playground:mock-warehouse',
+  dataAsOf: '2026-12-25T00:00:00Z',
+  rowCount: rows.length,
+  columns: inferDatasetColumns(rows),
+}))
 
 export function App() {
   const registry = useMemo(() => {
     const r = new PackRegistry()
     r.registerPack(generalPack, true)
     r.registerPack(biPack, true)
+    r.registerPack(devopsPack, true)
     return r
   }, [])
 
@@ -27,7 +43,11 @@ export function App() {
   const [packFlags, setPackFlags] = useState<Record<string, boolean>>({
     general: true,
     bi: true,
+    devops: true,
   })
+  const [promptMode, setPromptMode] = useState<PromptDisclosureMode>('progressive')
+  const [routingQuery, setRoutingQuery] = useState('')
+  const [simulatedTools, setSimulatedTools] = useState<string[]>([])
   const [dark, setDark] = useState(false)
   const [tab, setTab] = useState<RightTab>('preview')
   const [actions, setActions] = useState<UiActionEvent[]>([])
@@ -42,10 +62,14 @@ export function App() {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
 
-  useEffect(() => {
-    registry.setPackEnabled('general', packFlags.general)
-    registry.setPackEnabled('bi', packFlags.bi)
-  }, [packFlags, registry])
+  const togglePack = (id: string, checked: boolean) => {
+    registry.setPackEnabled(id, checked)
+    setPackFlags((prev) => ({ ...prev, [id]: checked }))
+  }
+
+  const toggleSimulatedTool = (tool: string) => {
+    setSimulatedTools((prev) => (prev.includes(tool) ? prev.filter((t) => t !== tool) : [...prev, tool]))
+  }
 
   useEffect(() => {
     if (!streaming) {
@@ -92,9 +116,14 @@ export function App() {
         fenceTag: 'dsh-ui',
         includeExamples: true,
         includeDisabledSummaries: false,
+        disclosureMode: promptMode,
+        routing: {
+          recentUserText: routingQuery,
+          availableToolNames: simulatedTools,
+        },
+        availableDatasets: DATASET_SUMMARIES,
       }),
-    // Recompute whenever pack toggles change.
-    [packFlags, registry],
+    [packFlags, promptMode, registry, routingQuery, simulatedTools],
   )
 
   const parsedDoc = useMemo(() => parseIntelligentUi(visibleCode), [visibleCode])
@@ -106,7 +135,7 @@ export function App() {
           <span className="pg-logo">◈</span>
           <div>
             <h1>DSH Intelligent UI Playground</h1>
-            <p>流式 JSX + 安全 AST 求值 + 可插拔 Domain Pack（General / BI）</p>
+            <p>流式 JSX + 安全 AST 求值 + 可插拔 Domain Pack（General / BI / DevOps）</p>
           </div>
         </div>
         <div className="pg-header-actions">
@@ -123,12 +152,53 @@ export function App() {
         <aside className="pg-sidebar">
           <section className="pg-panel">
             <h3>领域包开关 (Domain Packs)</h3>
-            <p className="pg-muted">关闭 BI 包后：Prompt 自动归零对应 token，画布中的 BI 组件平滑降级。</p>
+            <p className="pg-muted">关闭任一领域包后：Prompt 自动归零对应 token，画布中的对应组件平滑降级。</p>
+            <label className="pg-switch-row">
+              <input
+                type="checkbox"
+                checked={promptMode === 'progressive'}
+                onChange={(e) => setPromptMode(e.target.checked ? 'progressive' : 'full')}
+              />
+              <span>
+                <strong>渐进式按需披露 (Progressive)</strong>
+                <small>仅展开常驻与命中的垂直包，其余折叠为 1 行摘要</small>
+              </span>
+            </label>
+            {promptMode === 'progressive' && (
+              <div className="pg-routing-box">
+                <input
+                  type="text"
+                  className="pg-routing-input"
+                  placeholder="模拟用户提问，如：查一下 Q4 留存 / 排查 P99 故障"
+                  value={routingQuery}
+                  onChange={(e) => setRoutingQuery(e.target.value)}
+                />
+                <div className="pg-tool-chips">
+                  {SIMULATED_TOOLS.map((tool) => {
+                    const active = simulatedTools.includes(tool)
+                    return (
+                      <button
+                        key={tool}
+                        type="button"
+                        className={active ? 'pg-tool-chip pg-tool-chip--active' : 'pg-tool-chip'}
+                        onClick={() => toggleSimulatedTool(tool)}
+                      >
+                        {tool}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="pg-routing-meta">
+                  <span>展开：{compiledPrompt.enabledPackIds.join(', ') || '无'}</span>
+                  <span>折叠：{compiledPrompt.deferredPackIds.join(', ') || '无'}</span>
+                </div>
+              </div>
+            )}
             <label className="pg-switch-row">
               <input
                 type="checkbox"
                 checked={packFlags.general}
-                onChange={(e) => setPackFlags((prev) => ({ ...prev, general: e.target.checked }))}
+                onChange={(e) => togglePack('general', e.target.checked)}
               />
               <span>
                 <strong>pack-general</strong>
@@ -139,11 +209,22 @@ export function App() {
               <input
                 type="checkbox"
                 checked={packFlags.bi}
-                onChange={(e) => setPackFlags((prev) => ({ ...prev, bi: e.target.checked }))}
+                onChange={(e) => togglePack('bi', e.target.checked)}
               />
               <span>
                 <strong>pack-bi</strong>
-                <small>BI 数据分析包 (8 个组件)</small>
+                <small>BI 数据分析包 (14 个组件)</small>
+              </span>
+            </label>
+            <label className="pg-switch-row">
+              <input
+                type="checkbox"
+                checked={packFlags.devops}
+                onChange={(e) => togglePack('devops', e.target.checked)}
+              />
+              <span>
+                <strong>pack-devops</strong>
+                <small>DevTools &amp; Ops 运维包 (9 个组件)</small>
               </span>
             </label>
           </section>
@@ -262,6 +343,7 @@ export function App() {
                 code={visibleCode}
                 streaming={streaming || streamPos < rawCode.length}
                 registry={registry}
+                datasets={PLAYGROUND_DATASETS}
                 onAction={(evt) => setActions((prev) => [evt, ...prev])}
               />
             </div>
@@ -270,7 +352,10 @@ export function App() {
           {tab === 'prompt' && (
             <div className="pg-code-panel">
               <div className="pg-code-meta">
-                <span>启用包: {compiledPrompt.enabledPackIds.join(', ') || '（全部关闭）'}</span>
+                <span>
+                  模式: {promptMode} · 展开: {compiledPrompt.enabledPackIds.join(', ') || '无'}
+                  {compiledPrompt.deferredPackIds.length > 0 ? ` · 折叠: ${compiledPrompt.deferredPackIds.join(', ')}` : ''}
+                </span>
                 <span>{compiledPrompt.charCount} 字符 · 估算 {compiledPrompt.estimatedTokens} tokens</span>
               </div>
               <pre>{compiledPrompt.text || '// 当前没有启用的 UI Domain Pack，向 DeepSeek 注入 0 tokens。'}</pre>

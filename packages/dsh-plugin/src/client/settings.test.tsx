@@ -47,13 +47,14 @@ function createMockForm(initial: ConfigFormSnapshotLike<IntelligentUiConfigSnaps
 }
 
 describe('PluginSettings (`plugins.bundle.config`)', () => {
-  it('renders all 4 switches with expected default states', () => {
+  it('renders all 6 switches with expected default states', () => {
     const form = createMockForm({
       status: 'ready',
       writable: true,
       value: {
         enabled: true,
-        packs: { general: true, bi: true },
+        promptMode: 'progressive',
+        packs: { general: true, bi: true, devops: true },
         showSourceToggle: false,
       },
     })
@@ -61,25 +62,34 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
     render(<PluginSettings form={form} />)
 
     expect(screen.getByRole('switch', { name: '启用智能 UI' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: '渐进式按需披露 (Progressive)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: '通用对话组件包 (general)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: 'BI 数据分析组件包 (bi)' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'DevTools & Ops 研发运维组件包 (devops)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: '显示「源码」调试按钮' })).toHaveAttribute('aria-checked', 'false')
   })
 
-  it('calls form.set when toggling showSourceToggle and displays 已保存', async () => {
+  it('calls form.set when toggling promptMode and showSourceToggle and displays 已保存', async () => {
     const form = createMockForm({
       status: 'ready',
       writable: true,
       value: {
         enabled: true,
-        packs: { general: true, bi: true },
+        promptMode: 'progressive',
+        packs: { general: true, bi: true, devops: true },
         showSourceToggle: false,
       },
     })
 
     render(<PluginSettings form={form} />)
-    fireEvent.click(screen.getByRole('switch', { name: '显示「源码」调试按钮' }))
+    fireEvent.click(screen.getByRole('switch', { name: '渐进式按需披露 (Progressive)' }))
+    await waitFor(() => {
+      expect(form.set).toHaveBeenCalledWith('promptMode', 'full')
+      expect(screen.getByText('已保存')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('switch', { name: '渐进式按需披露 (Progressive)' })).toHaveAttribute('aria-checked', 'false')
 
+    fireEvent.click(screen.getByRole('switch', { name: '显示「源码」调试按钮' }))
     await waitFor(() => {
       expect(form.set).toHaveBeenCalledWith('showSourceToggle', true)
       expect(screen.getByText('已保存')).toBeInTheDocument()
@@ -87,13 +97,14 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
     expect(screen.getByRole('switch', { name: '显示「源码」调试按钮' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('calls form.mutate when toggling nested packs.bi', async () => {
+  it('calls form.mutate when toggling nested packs.bi and packs.devops', async () => {
     const form = createMockForm({
       status: 'ready',
       writable: true,
       value: {
         enabled: true,
-        packs: { general: true, bi: true },
+        promptMode: 'progressive',
+        packs: { general: true, bi: true, devops: true },
         showSourceToggle: false,
       },
     })
@@ -105,6 +116,13 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
       expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'bi'], value: false }])
     })
     expect(screen.getByRole('switch', { name: 'BI 数据分析组件包 (bi)' })).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(screen.getByRole('switch', { name: 'DevTools & Ops 研发运维组件包 (devops)' }))
+
+    await waitFor(() => {
+      expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'devops'], value: false }])
+    })
+    expect(screen.getByRole('switch', { name: 'DevTools & Ops 研发运维组件包 (devops)' })).toHaveAttribute('aria-checked', 'false')
   })
 
   it('disables switches and shows 只读模式 notice when writable=false', () => {
@@ -113,7 +131,8 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
       writable: false,
       value: {
         enabled: true,
-        packs: { general: true, bi: true },
+        promptMode: 'progressive',
+        packs: { general: true, bi: true, devops: true },
         showSourceToggle: false,
       },
     })

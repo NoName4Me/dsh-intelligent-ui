@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node scripts/dev-dsh.mjs",
     "dev:playground": "pnpm --filter @dsh-iui/playground dev",
-    "build": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @jonge/dsh-intelligent-ui build && pnpm --filter @dsh-iui/playground build",
-    "build:packages": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @jonge/dsh-intelligent-ui build",
+    "build": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @dsh-iui/pack-devops build && pnpm --filter @jonge/dsh-intelligent-ui build && pnpm --filter @dsh-iui/playground build",
+    "build:packages": "pnpm --filter @dsh-iui/core build && pnpm --filter @dsh-iui/pack-general build && pnpm --filter @dsh-iui/pack-bi build && pnpm --filter @dsh-iui/pack-devops build && pnpm --filter @jonge/dsh-intelligent-ui build",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "pnpm -r typecheck",

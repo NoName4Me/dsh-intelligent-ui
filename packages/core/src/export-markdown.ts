@@ -12,6 +12,8 @@ function escapePipe(raw: string): string {
   return raw.replace(/\|/g, '\\|')
 }
 
+const MAX_EXPORT_TABLE_ROWS = 25
+
 function tableToMarkdown(table: HTMLTableElement): string {
   const lines: string[] = []
   const headRows = Array.from(table.querySelectorAll('thead tr'))
@@ -28,7 +30,8 @@ function tableToMarkdown(table: HTMLTableElement): string {
       lines.push(`| ${header.map(() => '---').join(' | ')} |`)
     }
   }
-  for (const tr of bodyRows) {
+  const visibleBodyRows = bodyRows.length > MAX_EXPORT_TABLE_ROWS ? bodyRows.slice(0, MAX_EXPORT_TABLE_ROWS) : bodyRows
+  for (const tr of visibleBodyRows) {
     const cells = toCells(tr)
     if (cells.length > 0) lines.push(`| ${cells.join(' | ')} |`)
   }
@@ -36,7 +39,11 @@ function tableToMarkdown(table: HTMLTableElement): string {
     const cells = toCells(tr)
     if (cells.length > 0) lines.push(`| ${cells.map((c) => (c ? `**${c}**` : '')).join(' | ')} |`)
   }
-  return lines.join('\n')
+  let md = lines.join('\n')
+  if (bodyRows.length > MAX_EXPORT_TABLE_ROWS) {
+    md += `\n\n> … 已省略其余 ${bodyRows.length - MAX_EXPORT_TABLE_ROWS} 行（共 ${bodyRows.length} 行）`
+  }
+  return md
 }
 
 function serializeNode(el: Element, out: string[]): void {

@@ -11,9 +11,10 @@ import type { ReactNode } from 'react'
 import { PackRegistry, type DomainPack, type UiActionEvent } from '@dsh-iui/core'
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
+import { devopsPack } from '@dsh-iui/pack-devops'
 import { IntelligentUiFence, type ActionFeedback } from './FenceRenderer.js'
 import { PluginSettings, type ConfigFormLike } from './PluginSettings.js'
-import { DEFAULT_CONFIG, type IntelligentUiConfigSnapshot } from '../shared.js'
+import { DATASET_ROUTE_PATH, DEFAULT_CONFIG, type IntelligentUiConfigSnapshot } from '../shared.js'
 
 declare const __DSH_IUI_CSS__: string
 declare const __DSH_IUI_PLUGIN_ID__: string
@@ -58,6 +59,8 @@ export interface ClientContext {
   intelligentUiClient?: {
     registerPack(pack: DomainPack, initialEnabled?: boolean): () => void
     setPackEnabled(id: string, enabled: boolean): void
+    setDataset(id: string, rows: unknown[]): void
+    clearDatasets(): void
     registry: PackRegistry
   }
 }
@@ -84,11 +87,13 @@ function readClientConfig(raw: unknown): IntelligentUiConfigSnapshot {
   const obj = raw as Partial<IntelligentUiConfigSnapshot>
   return {
     enabled: typeof obj.enabled === 'boolean' ? obj.enabled : DEFAULT_CONFIG.enabled,
+    promptMode: obj.promptMode === 'full' ? 'full' : DEFAULT_CONFIG.promptMode,
     showSourceToggle:
       typeof obj.showSourceToggle === 'boolean' ? obj.showSourceToggle : DEFAULT_CONFIG.showSourceToggle,
     packs: {
       general: obj.packs?.general ?? DEFAULT_CONFIG.packs.general,
       bi: obj.packs?.bi ?? DEFAULT_CONFIG.packs.bi,
+      devops: obj.packs?.devops ?? DEFAULT_CONFIG.packs.devops,
       ...(obj.packs ?? {}),
     },
   }
@@ -130,12 +135,113 @@ export async function sendSessionFollowup(
   }
 }
 
+export async function dispatchClientAction(
+  event: UiActionEvent,
+  sendFollowup?: (text: string) => Promise<{ sent: boolean; reason?: string }>,
+): Promise<ActionFeedback | void> {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('dsh-intelligent-ui:action', { detail: event }))
+  }
+
+  if (event.name === 'bi.drilldown') {
+    const payload = event.payload as { title?: string; sql?: string; prompt?: string } | undefined
+    const text =
+      payload?.prompt ??
+      `请基于查询「${payload?.title ?? 'SQL 查询'}」做进一步下钻分析。\n\n\`\`\`sql\n${payload?.sql ?? ''}\n\`\`\``
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已发送下钻追问', tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'devops.inspect_service') {
+    const payload = event.payload as { id?: string; label?: string; status?: string; kind?: string } | undefined
+    const svc = payload?.label ?? payload?.id ?? '目标服务'
+    const text = `请排查服务「${svc}」（类型：${payload?.kind ?? 'service'}，当前状态：${payload?.status ?? 'unknown'}）的健康状况、近期异常日志及关键指标。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: `已发送服务排查：${svc}`, tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'devops.inspect_file') {
+    const payload = event.payload as { path?: string; name?: string; status?: string; note?: string } | undefined
+    const filePath = payload?.path ?? payload?.name ?? '目标文件'
+    const text = `请审查并分析文件 \`${filePath}\`${payload?.status ? `（变更状态：${payload.status}）` : ''} 的实现细节与潜在风险。${payload?.note ? `\n备注：${payload.note}` : ''}`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: `已发送文件审查：${payload?.name ?? filePath}`, tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'devops.analyze_log') {
+    const payload = event.payload as {
+      title?: string
+      levelFilter?: string
+      query?: string
+      matchedCount?: number
+      entries?: Array<{ timestamp?: string; level?: string; service?: string; message?: string; stack?: string }>
+    } | undefined
+    const preview = (payload?.entries ?? [])
+      .slice(0, 8)
+      .map((e) => {
+        const head = `[${e.timestamp ?? ''}] ${String(e.level ?? '').toUpperCase()} ${e.service ? `(${e.service}) ` : ''}${e.message ?? ''}`
+        return e.stack ? `${head}\n${e.stack}` : head
+      })
+      .join('\n\n')
+    const text = `请对日志「${payload?.title ?? '运行日志'}」（级别过滤：${payload?.levelFilter ?? 'ALL'}，匹配 ${payload?.matchedCount ?? 0} 条${payload?.query ? `，关键词：${payload.query}` : ''}）进行根因诊断：\n\n\`\`\`log\n${preview}\n\`\`\``
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已发送日志诊断请求', tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'devops.run_step') {
+    const payload = event.payload as {
+      incidentId?: string
+      runbookTitle?: string
+      stepTitle?: string
+      command?: string
+      dangerous?: boolean
+    } | undefined
+    const riskTag = payload?.dangerous ? '【高危操作 · 需人工审批确认】' : '【需人工审批确认】'
+    const text = `${riskTag} 请审批是否执行 Runbook「${payload?.runbookTitle ?? '故障应急手册'}」${payload?.incidentId ? `（${payload.incidentId}）` : ''}的步骤「${payload?.stepTitle ?? ''}」：\n\n\`\`\`bash\n${payload?.command ?? ''}\n\`\`\`\n\n未获确认前请勿直接执行。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交执行审批请求（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'dsh.followup') {
+    const payload = event.payload as { text?: string } | undefined
+    if (payload?.text && sendFollowup) {
+      const res = await sendFollowup(payload.text)
+      return res.sent
+        ? { message: '已发送追问到当前对话', tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  return undefined
+}
+
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => injectStyles(), 'intelligent-ui:styles')
 
   const registry = new PackRegistry()
   ctx.effect(() => registry.registerPack(generalPack), 'intelligent-ui:client-pack-general')
   ctx.effect(() => registry.registerPack(biPack), 'intelligent-ui:client-pack-bi')
+  ctx.effect(() => registry.registerPack(devopsPack), 'intelligent-ui:client-pack-devops')
 
   let liveConfig: IntelligentUiConfigSnapshot = { ...DEFAULT_CONFIG, packs: { ...DEFAULT_CONFIG.packs } }
   let configVersion = 0
@@ -196,11 +302,33 @@ export function apply(ctx: ClientContext): void {
     })
   }
 
-  // Expose client registry so third-party browser UI plugins can hot-register vertical packs.
+  // Expose client registry & local dataset cache so plugins can hot-register packs or push rows.
+  const localDatasets = new Map<string, unknown[]>()
+  const resolveDataset = async (sessionId: string | undefined, id: string): Promise<unknown[] | undefined> => {
+    const local = localDatasets.get(id)
+    if (local) return local
+    if (!sessionId || typeof fetch !== 'function') return undefined
+    try {
+      const url = `${DATASET_ROUTE_PATH}?sessionId=${encodeURIComponent(sessionId)}&id=${encodeURIComponent(id)}`
+      const res = await fetch(url, { credentials: 'same-origin' })
+      if (!res.ok) return undefined
+      const payload = (await res.json()) as { envelope?: { rows?: unknown[] } }
+      return Array.isArray(payload?.envelope?.rows) ? payload.envelope.rows : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   const clientApi = {
     registry,
     registerPack: (pack: DomainPack, initialEnabled?: boolean) => registry.registerPack(pack, initialEnabled),
     setPackEnabled: (id: string, enabled: boolean) => registry.setPackEnabled(id, enabled),
+    setDataset: (id: string, rows: unknown[]) => {
+      localDatasets.set(id, rows)
+    },
+    clearDatasets: () => {
+      localDatasets.clear()
+    },
   }
   if (typeof ctx.provide === 'function') {
     ctx.provide('intelligentUiClient', clientApi)
@@ -208,39 +336,10 @@ export function apply(ctx: ClientContext): void {
     ctx.intelligentUiClient = clientApi
   }
 
-  const dispatchAction = async (
+  const dispatchAction = (
     event: UiActionEvent,
     sendFollowup?: (text: string) => Promise<{ sent: boolean; reason?: string }>,
-  ): Promise<ActionFeedback | void> => {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('dsh-intelligent-ui:action', { detail: event }))
-    }
-
-    if (event.name === 'bi.drilldown') {
-      const payload = event.payload as { title?: string; sql?: string; prompt?: string } | undefined
-      const text =
-        payload?.prompt ??
-        `请基于查询「${payload?.title ?? 'SQL 查询'}」做进一步下钻分析。\n\n\`\`\`sql\n${payload?.sql ?? ''}\n\`\`\``
-      if (sendFollowup) {
-        const res = await sendFollowup(text)
-        return res.sent
-          ? { message: '已发送下钻追问', tone: 'ok' }
-          : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
-      }
-    }
-
-    if (event.name === 'dsh.followup') {
-      const payload = event.payload as { text?: string } | undefined
-      if (payload?.text && sendFollowup) {
-        const res = await sendFollowup(payload.text)
-        return res.sent
-          ? { message: '已发送追问到当前对话', tone: 'ok' }
-          : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
-      }
-    }
-
-    return undefined
-  }
+  ) => dispatchClientAction(event, sendFollowup)
 
   const FenceComponent = (props: {
     lang: string
@@ -248,6 +347,7 @@ export function apply(ctx: ClientContext): void {
     streaming: boolean
     children?: ReactNode
     sendFollowup?: (text: string) => Promise<{ sent: boolean; reason?: string }>
+    resolveDataset?: (id: string) => Promise<unknown[] | undefined>
   }) => {
     useSyncExternalStore(subscribeConfig, getConfigVersion, getConfigVersion)
     return (
@@ -258,6 +358,7 @@ export function apply(ctx: ClientContext): void {
         registry={registry}
         enabled={liveConfig.enabled}
         showSourceToggle={liveConfig.showSourceToggle}
+        resolveDataset={props.resolveDataset}
         onAction={(event) => dispatchAction(event, props.sendFollowup)}
       >
         {props.children}
@@ -275,6 +376,7 @@ export function apply(ctx: ClientContext): void {
           inject: (sessionId?: string) => ({
             sessionId,
             sendFollowup: (text: string) => sendSessionFollowup(ctx, sessionId, text),
+            resolveDataset: (id: string) => resolveDataset(sessionId, id),
           }),
         },
         FenceComponent,
@@ -290,7 +392,7 @@ export function apply(ctx: ClientContext): void {
       },
       (props: { view?: 'summary' | 'page' }) => {
         if (props?.view === 'summary') {
-          return '控制智能 UI 总开关、通用/BI 领域包及源码调试按钮'
+          return '控制智能 UI 总开关、通用/BI/DevOps 领域包及源码调试按钮'
         }
         return (
           <PluginSettings

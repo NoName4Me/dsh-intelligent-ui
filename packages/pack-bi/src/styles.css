@@ -1,0 +1,499 @@
+/* @dsh-iui/pack-bi — Extended BI Component Styles ("Editorial Calm")
+ * Reuses --dsh-iui-* tokens from @dsh-iui/core for seamless light/dark harmony.
+ */
+
+/* ── Chart Enhancements (Combo / Scatter / Reference Line / Drilldown) ── */
+.dsh-iui-chart-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-scatter-point circle {
+  transition: opacity 140ms ease, r 140ms ease;
+}
+
+/* ── MetricTree (DuPont / KPI Driver Decomposition) ───────────────────── */
+.dsh-iui-mtree-card {
+  gap: 12px;
+}
+
+.dsh-iui-mtree-scroll {
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+
+.dsh-iui-mtree-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.dsh-iui-mtree-op {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface-subtle);
+  color: var(--dsh-iui-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dsh-iui-mtree-node {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--dsh-iui-radius-sm);
+  background: var(--dsh-iui-surface-subtle);
+  border-left: 3px solid var(--dsh-iui-accent);
+  transition: background 140ms ease;
+}
+
+.dsh-iui-mtree-node:hover {
+  background: var(--dsh-iui-hover);
+}
+
+.dsh-iui-mtree-node--positive {
+  border-left-color: var(--dsh-iui-positive);
+}
+
+.dsh-iui-mtree-node--danger {
+  border-left-color: var(--dsh-iui-danger);
+}
+
+.dsh-iui-mtree-node--neutral {
+  border-left-color: var(--dsh-iui-border-strong);
+}
+
+.dsh-iui-mtree-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dsh-iui-mtree-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dsh-iui-mtree-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--dsh-iui-text-secondary);
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.dsh-iui-mtree-toggle:hover {
+  background: var(--dsh-iui-hover);
+  color: var(--dsh-iui-text);
+}
+
+.dsh-iui-mtree-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dsh-iui-text);
+}
+
+.dsh-iui-mtree-node-mid {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-mtree-value {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--dsh-iui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-mtree-share {
+  font-size: 11.5px;
+  color: var(--dsh-iui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-mtree-node-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dsh-iui-mtree-root-op {
+  margin-right: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dsh-iui-text-muted);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--dsh-iui-surface-muted);
+}
+
+.dsh-iui-mtree-drill {
+  border: 0;
+  background: transparent;
+  color: var(--dsh-iui-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--dsh-iui-radius-xs);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.dsh-iui-mtree-drill:hover {
+  background: var(--dsh-iui-accent-soft);
+}
+
+.dsh-iui-mtree-children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-left: 16px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--dsh-iui-hairline);
+}
+
+/* ── PivotTable ────────────────────────────────────────────────────────── */
+.dsh-iui-pivot-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: var(--dsh-iui-radius-sm);
+  background: var(--dsh-iui-surface-subtle);
+}
+
+.dsh-iui-pivot-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dsh-iui-text-muted);
+  font-weight: 500;
+}
+
+.dsh-iui-pivot-table td,
+.dsh-iui-pivot-table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-pivot-row-label {
+  font-weight: 550;
+  color: var(--dsh-iui-text);
+  white-space: nowrap;
+}
+
+.dsh-iui-pivot-total-col {
+  font-weight: 650;
+  background: var(--dsh-iui-surface-muted);
+}
+
+/* ── CohortTable ───────────────────────────────────────────────────────── */
+.dsh-iui-cohort-hover-pill {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface-subtle);
+  color: var(--dsh-iui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-cohort-size {
+  background: var(--dsh-iui-surface-muted) !important;
+  color: var(--dsh-iui-text-secondary) !important;
+  font-weight: 600;
+}
+
+.dsh-iui-cohort-empty {
+  background: var(--dsh-iui-surface-muted);
+  color: var(--dsh-iui-text-muted);
+}
+
+.dsh-iui-cohort-summary th,
+.dsh-iui-cohort-summary td {
+  font-weight: 650;
+  border-top: 1px solid var(--dsh-iui-border);
+}
+
+/* ── BulletChart ───────────────────────────────────────────────────────── */
+.dsh-iui-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dsh-iui-bullet-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 136px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.dsh-iui-bullet-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dsh-iui-bullet-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dsh-iui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-iui-bullet-sub {
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted);
+}
+
+.dsh-iui-bullet-track {
+  position: relative;
+  height: 20px;
+  border-radius: var(--dsh-iui-radius-xs);
+  overflow: visible;
+  background: var(--dsh-iui-surface-muted);
+}
+
+.dsh-iui-bullet-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: var(--dsh-iui-radius-xs);
+}
+
+.dsh-iui-bullet-band--good {
+  background: rgba(100, 116, 139, 0.12);
+}
+
+.dsh-iui-bullet-band--ok {
+  background: rgba(100, 116, 139, 0.2);
+}
+
+.dsh-iui-bullet-band--poor {
+  background: rgba(100, 116, 139, 0.3);
+}
+
+.dsh-iui-bullet-actual {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  height: 10px;
+  border-radius: 3px;
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dsh-iui-bullet-target {
+  position: absolute;
+  top: -2px;
+  width: 2.5px;
+  height: 24px;
+  margin-left: -1.25px;
+  border-radius: 2px;
+  background: var(--dsh-iui-text);
+}
+
+.dsh-iui-bullet-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dsh-iui-bullet-nums {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text);
+}
+
+.dsh-iui-bullet-target-text {
+  color: var(--dsh-iui-text-muted);
+}
+
+/* ── SankeyChart ───────────────────────────────────────────────────────── */
+.dsh-iui-sankey-svg {
+  display: block;
+  overflow: visible;
+}
+
+.dsh-iui-sankey-link {
+  cursor: pointer;
+  transition: stroke-opacity 150ms ease;
+}
+
+.dsh-iui-sankey-node {
+  transition: opacity 150ms ease;
+}
+
+/* ── InsightCard ───────────────────────────────────────────────────────── */
+.dsh-iui-insight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--dsh-iui-radius-md);
+  background: var(--dsh-iui-surface);
+  border: 1px solid var(--dsh-iui-hairline);
+  border-left: 3.5px solid var(--dsh-iui-accent);
+  box-shadow: var(--dsh-iui-shadow-xs);
+}
+
+.dsh-iui-insight-card--positive {
+  border-left-color: var(--dsh-iui-positive);
+}
+
+.dsh-iui-insight-card--warning {
+  border-left-color: var(--dsh-iui-warning);
+}
+
+.dsh-iui-insight-card--critical {
+  border-left-color: var(--dsh-iui-danger);
+}
+
+.dsh-iui-insight-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-insight-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dsh-iui-insight-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--dsh-iui-text);
+  letter-spacing: -0.01em;
+}
+
+.dsh-iui-insight-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dsh-iui-text-secondary);
+}
+
+.dsh-iui-insight-drivers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: var(--dsh-iui-radius-sm);
+  background: var(--dsh-iui-surface-subtle);
+}
+
+.dsh-iui-insight-driver {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.dsh-iui-insight-arrow {
+  font-weight: 700;
+  text-align: center;
+}
+
+.dsh-iui-insight-driver-label {
+  color: var(--dsh-iui-text);
+}
+
+.dsh-iui-insight-impact {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-insight-dir--up {
+  color: var(--dsh-iui-positive);
+}
+
+.dsh-iui-insight-dir--down {
+  color: var(--dsh-iui-danger);
+}
+
+.dsh-iui-insight-dir--flat {
+  color: var(--dsh-iui-text-muted);
+}
+
+.dsh-iui-insight-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Container Query Reflow (Chat Column ~720px) ───────────────────────── */
+@container dsh-iui (max-width: 560px) {
+  .dsh-iui-bullet-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+  .dsh-iui-bullet-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .dsh-iui-mtree-children {
+    grid-template-columns: 1fr;
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+}
+
+@container dsh-iui (max-width: 400px) {
+  .dsh-iui-pivot-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dsh-iui-pivot-control {
+    justify-content: space-between;
+  }
+  .dsh-iui-bullet-row {
+    grid-template-columns: 1fr;
+  }
+  .dsh-iui-bullet-stats {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-iui-bullet-actual,
+  .dsh-iui-sankey-link,
+  .dsh-iui-sankey-node,
+  .dsh-iui-scatter-point circle,
+  .dsh-iui-mtree-node {
+    transition: none !important;
+  }
+}

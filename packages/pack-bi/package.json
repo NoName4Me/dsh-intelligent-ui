@@ -1,6 +1,6 @@
 {
   "name": "@dsh-iui/pack-bi",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "BI Data Analytics vertical UI pack for DeepSeek Harness",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,9 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./src/styles.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "src/styles.css"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"

@@ -9,6 +9,7 @@ export default defineConfig({
       '@dsh-iui/core': resolve(__dirname, 'packages/core/src/index.ts'),
       '@dsh-iui/pack-general': resolve(__dirname, 'packages/pack-general/src/index.tsx'),
       '@dsh-iui/pack-bi': resolve(__dirname, 'packages/pack-bi/src/index.tsx'),
+      '@dsh-iui/pack-devops': resolve(__dirname, 'packages/pack-devops/src/index.tsx'),
     },
   },
   test: {

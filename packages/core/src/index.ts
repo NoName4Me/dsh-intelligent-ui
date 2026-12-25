@@ -9,6 +9,7 @@ export {
   type ComponentDefinition,
   type DomainPack,
   type PackRegistrySnapshot,
+  type PackRoutingHints,
   type RegisteredComponentEntry,
   type UiActionEvent,
   type UiActionHandler,
@@ -56,3 +57,28 @@ export {
 } from './renderer.js'
 
 export { extractReadableMarkdown } from './export-markdown.js'
+
+export {
+  matchToolPattern,
+  resolveActivePacks,
+  type PackActivationReason,
+  type PackRoutingContext,
+  type PackRoutingDecision,
+  type PromptDisclosureMode,
+} from './routing.js'
+
+export {
+  DatasetStore,
+  DEFAULT_DATASET_TTL_MS,
+  DEFAULT_MAX_DATASET_BYTES,
+  DEFAULT_MAX_DATASET_ROWS,
+  DEFAULT_MAX_DATASETS_PER_SESSION,
+  extractReferencedDatasetIds,
+  inferDatasetColumns,
+  type DatasetColumn,
+  type DatasetColumnType,
+  type DatasetEnvelope,
+  type DatasetStoreOptions,
+  type DatasetSummary,
+  type PublishDatasetInput,
+} from './dataset.js'

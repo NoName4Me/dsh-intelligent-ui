@@ -59,6 +59,9 @@ importers:
       '@dsh-iui/pack-bi':
         specifier: workspace:*
         version: link:../../packages/pack-bi
+      '@dsh-iui/pack-devops':
+        specifier: workspace:*
+        version: link:../../packages/pack-devops
       '@dsh-iui/pack-general':
         specifier: workspace:*
         version: link:../../packages/pack-general
@@ -96,11 +99,26 @@ importers:
       '@dsh-iui/pack-bi':
         specifier: workspace:*
         version: link:../pack-bi
+      '@dsh-iui/pack-devops':
+        specifier: workspace:*
+        version: link:../pack-devops
       '@dsh-iui/pack-general':
         specifier: workspace:*
         version: link:../pack-general
 
   packages/pack-bi:
+    dependencies:
+      '@dsh-iui/core':
+        specifier: workspace:*
+        version: link:../core
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
+  packages/pack-devops:
     dependencies:
       '@dsh-iui/core':
         specifier: workspace:*

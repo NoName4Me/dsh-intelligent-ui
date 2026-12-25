@@ -7,6 +7,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkgJson = JSON.parse(await readFile(resolve(__dirname, 'package.json'), 'utf8'))
 const pluginId = pkgJson.name
 const coreCssPath = resolve(__dirname, '../core/src/styles.css')
+const biCssPath = resolve(__dirname, '../pack-bi/src/styles.css')
+const devopsCssPath = resolve(__dirname, '../pack-devops/src/styles.css')
+const cssPaths = [coreCssPath, biCssPath, devopsCssPath]
 const isWatch = process.argv.includes('--watch')
 
 await mkdir(resolve(__dirname, 'lib'), { recursive: true })
@@ -25,8 +28,9 @@ const wrapClientPlugin = {
       }
       const outFile = result.outputFiles?.[0]
       if (!outFile) return
-      const coreCss = await readFile(coreCssPath, 'utf8')
-      const cssDefine = `var __DSH_IUI_CSS__=${JSON.stringify(coreCss)};var __DSH_IUI_PLUGIN_ID__=${JSON.stringify(pluginId)};`
+      const cssParts = await Promise.all(cssPaths.map((p) => readFile(p, 'utf8')))
+      const bundledCss = cssParts.join('\n')
+      const cssDefine = `var __DSH_IUI_CSS__=${JSON.stringify(bundledCss)};var __DSH_IUI_PLUGIN_ID__=${JSON.stringify(pluginId)};`
       const wrapped = `window.__ModuleLoader__.load({id:${JSON.stringify(pluginId)},factory:require=>{var module={exports:{}};var exports=module.exports;Object.defineProperty(exports,Symbol.toStringTag,{value:"Module"});${cssDefine}${outFile.text}return module.exports}});\n`
       await writeFile(resolve(__dirname, 'lib/client.js'), wrapped, 'utf8')
       console.log(`[${timestamp()}] Built ${pluginId} lib/client.js (${wrapped.length} bytes)`)
@@ -42,7 +46,7 @@ const watchCssPlugin = {
       return {
         contents,
         loader: 'tsx',
-        watchFiles: [coreCssPath],
+        watchFiles: cssPaths,
       }
     })
   },

@@ -70,6 +70,7 @@
     "@deepseek-ai/schemastery": "~3.19.0",
     "@dsh-iui/core": "workspace:*",
     "@dsh-iui/pack-general": "workspace:*",
-    "@dsh-iui/pack-bi": "workspace:*"
+    "@dsh-iui/pack-bi": "workspace:*",
+    "@dsh-iui/pack-devops": "workspace:*"
   }
 }

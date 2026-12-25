@@ -1,5 +1,12 @@
 import { z, type ZodTypeAny } from 'zod'
 import type { AnyComponentDefinition, DomainPack, PackRegistry } from './catalog.js'
+import type { DatasetSummary } from './dataset.js'
+import {
+  resolveActivePacks,
+  type PackActivationReason,
+  type PackRoutingContext,
+  type PromptDisclosureMode,
+} from './routing.js'
 
 export interface CompilePromptOptions {
   /** Optional progressive-disclosure mode: include 1-line summaries of disabled packs. */
@@ -8,11 +15,21 @@ export interface CompilePromptOptions {
   fenceTag?: string
   /** Include pack few-shot examples (default: true). */
   includeExamples?: boolean
+  /** 'full' emits all enabled packs; 'progressive' keeps L1/L2 full and L3 one-liners. */
+  disclosureMode?: PromptDisclosureMode
+  /** Routing context used when `disclosureMode === 'progressive'`. */
+  routing?: PackRoutingContext
+  /** Name of the Host tool models can call to activate a deferred pack on demand. */
+  activationToolName?: string
+  /** Lightweight summaries of datasets available via `dataset("<id>")` in this session. */
+  availableDatasets?: ReadonlyArray<DatasetSummary>
 }
 
 export interface CompiledPrompt {
   text: string
   enabledPackIds: string[]
+  deferredPackIds: string[]
+  activationReasons: Record<string, PackActivationReason>
   componentCount: number
   charCount: number
   estimatedTokens: number
@@ -123,19 +140,26 @@ export function compileSystemPrompt(
 ): CompiledPrompt {
   const fenceTag = options.fenceTag ?? 'dsh-ui'
   const includeExamples = options.includeExamples ?? true
+  const disclosureMode = options.disclosureMode ?? 'full'
+  const activationToolName = options.activationToolName ?? 'intelligent_ui_activate_pack'
   const enabledPacks = registry.getEnabledPacks()
 
   if (enabledPacks.length === 0) {
     return {
       text: '',
       enabledPackIds: [],
+      deferredPackIds: [],
+      activationReasons: {},
       componentCount: 0,
       charCount: 0,
       estimatedTokens: 0,
     }
   }
 
-  const componentCount = enabledPacks.reduce((acc, p) => acc + p.components.length, 0)
+  const decision = resolveActivePacks(registry, disclosureMode, options.routing)
+  const activePacks = decision.activePacks
+  const deferredPacks = decision.deferredPacks
+  const componentCount = activePacks.reduce((acc, p) => acc + p.components.length, 0)
   const sections: string[] = [
     `## Intelligent UI (\`\`\`${fenceTag}\`\`\`)`,
     '',
@@ -160,8 +184,34 @@ export function compileSystemPrompt(
     '- Safe expressions only: arithmetic, comparisons, ternaries, logical ops, object/array literals, `Math.*`, `Number`, `String`, `Boolean`, `Object.keys/values/entries`, and pure array/string methods (`map`, `filter`, `reduce`, `find`, `slice`, `sort`, `join`, `toFixed`, `toLocaleString`). No `eval`, `fetch`, `window`, or mutations.',
     '- Do not hardcode untrusted external image URLs or `javascript:` links.',
     '',
-    ...enabledPacks.map((pack) => formatPackSection(pack, includeExamples)),
+    ...activePacks.map((pack) => formatPackSection(pack, includeExamples)),
   ]
+
+  if (deferredPacks.length > 0) {
+    sections.push(
+      '',
+      '### Available On-Demand Domain Packs',
+      `To save context tokens, the following enabled packs are collapsed. If a task benefits from their components, call \`${activationToolName}({ packId })\` first to load their full schema on the next step:`,
+      ...deferredPacks.map((p) => {
+        const summary = p.routing?.summaryOneLiner ?? p.description
+        return `- \`${p.id}\` (${p.components.length} components): ${summary}`
+      }),
+    )
+  }
+
+  if (options.availableDatasets && options.availableDatasets.length > 0) {
+    sections.push(
+      '',
+      '### Available Session Datasets',
+      'Reference host-backed datasets directly with `dataset("<id>")` instead of repeating large JSON arrays inline:',
+      ...options.availableDatasets.map((ds) => {
+        const cols = ds.columns.map((c) => `${c.key}:${c.type}`).join(', ')
+        const titlePart = ds.title ? ` (${ds.title})` : ''
+        const truncPart = ds.truncated ? ' [truncated]' : ''
+        return `- \`${ds.id}\`${titlePart} — ${ds.rowCount} rows${truncPart} · cols: [${cols}] · source: \`${ds.source}\` · asOf: ${ds.dataAsOf}`
+      }),
+    )
+  }
 
   if (options.includeDisabledSummaries) {
     const disabled = registry.getDisabledPacks()
@@ -177,7 +227,9 @@ export function compileSystemPrompt(
   const text = sections.join('\n')
   return {
     text,
-    enabledPackIds: enabledPacks.map((p) => p.id),
+    enabledPackIds: decision.activePackIds,
+    deferredPackIds: decision.deferredPackIds,
+    activationReasons: decision.activationReasons,
     componentCount,
     charCount: text.length,
     // Rough mixed-language estimate (~3.6 chars per token for code + English/CJK).

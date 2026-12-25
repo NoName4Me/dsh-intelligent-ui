@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { extractReadableMarkdown, IntelligentUiRenderer, PackRegistry } from '@dsh-iui/core'
+import { extractReadableMarkdown, IntelligentUiRenderer, PackRegistry, parseIntelligentUi } from '@dsh-iui/core'
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
+import { devopsPack } from '@dsh-iui/pack-devops'
+import { PLAYGROUND_DATASETS, SCENARIOS } from '../../../../apps/playground/src/scenarios.js'
 import { IntelligentUiFence } from './FenceRenderer.js'
 
 describe('Plan B — Readable Markdown Copy, True Fullscreen, Conditional Reset, Hidden Source', () => {
@@ -112,5 +114,77 @@ describe('Plan B — Readable Markdown Copy, True Fullscreen, Conditional Reset,
     fireEvent.click(screen.getByRole('button', { name: '源码' }))
     expect(screen.getByText('dsh-ui 源码')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '返回预览' })).toBeInTheDocument()
+  })
+
+  it('shows fallback toasts for devops actions including approval-gated runbook step', async () => {
+    const registry = new PackRegistry()
+    registry.registerPack(devopsPack, true)
+
+    render(
+      <IntelligentUiFence
+        lang="dsh-ui"
+        code={`<Runbook title="INC Runbook" severity="sev1" steps={[{ id: "s1", title: "Rollback pod", command: "kubectl rollout undo", dangerous: true }]} />`}
+        streaming={false}
+        registry={registry}
+        enabled={true}
+        showSourceToggle={false}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /申请执行/ }))
+    expect(await screen.findByText('等待审批执行：Rollback pod')).toBeInTheDocument()
+  })
+
+  it('lazily resolves dataset("id") references via resolveDataset bridge', async () => {
+    const registry = new PackRegistry()
+    registry.registerPack(generalPack, true)
+    registry.registerPack(biPack, true)
+
+    const resolveDataset = vi.fn().mockResolvedValue([
+      { region: '华东', gmv: 520 },
+      { region: '华南', gmv: 410 },
+    ])
+
+    render(
+      <IntelligentUiFence
+        lang="dsh-ui"
+        code={`const rows = dataset("remote_q4")
+<KpiGrid items={[{ label: "行数", value: rows.length }]} />`}
+        streaming={false}
+        registry={registry}
+        enabled={true}
+        showSourceToggle={false}
+        resolveDataset={resolveDataset}
+      />,
+    )
+
+    expect(resolveDataset).toHaveBeenCalledWith('remote_q4')
+    expect(await screen.findByText('2')).toBeInTheDocument()
+  })
+
+  it('renders all key Playground scenarios (dataset bridge, BI deep analytics & DevOps war room) without errors', () => {
+    const registry = new PackRegistry()
+    registry.registerPack(generalPack, true)
+    registry.registerPack(biPack, true)
+    registry.registerPack(devopsPack, true)
+
+    for (const id of ['bi-dataset-bridge', 'bi-deep-analytics', 'devops-war-room']) {
+      const scenario = SCENARIOS.find((s) => s.id === id)
+      expect(scenario).toBeDefined()
+      const parsed = parseIntelligentUi(scenario!.code)
+      expect(parsed.incompleteTail).toBe(false)
+      expect(parsed.diagnostics).toEqual([])
+      const { container, unmount } = render(
+        <IntelligentUiRenderer
+          registry={registry}
+          code={scenario!.code}
+          datasets={PLAYGROUND_DATASETS}
+          streaming={false}
+        />,
+      )
+      expect(container.querySelector('.dsh-iui-fallback')).toBeNull()
+      expect(container.querySelector('.dsh-iui-fallback-inline')).toBeNull()
+      unmount()
+    }
   })
 })

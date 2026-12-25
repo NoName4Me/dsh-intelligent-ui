@@ -64,6 +64,18 @@ export interface AnyComponentDefinition {
   render: (props: Record<string, unknown>, ctx: UiComponentRenderContext) => ReactNode
 }
 
+/** Optional metadata enabling progressive prompt disclosure & automatic pack routing. */
+export interface PackRoutingHints {
+  /** Compact one-line summary (<= ~40 chars) emitted for deferred on-demand packs. */
+  summaryOneLiner?: string
+  /** Case-insensitive user-intent substrings that auto-wake this pack. */
+  keywords?: string[]
+  /** Case-insensitive wildcard tool patterns (e.g. `*sql*`, `*kubectl*`) to sniff mounted MCP/tools. */
+  toolPatterns?: string[]
+  /** When true, this pack stays fully resident in progressive disclosure mode (L1). */
+  alwaysResident?: boolean
+}
+
 /** Four-in-one pluggable domain pack: catalog + prompt slice + actions + defaults. */
 export interface DomainPack {
   id: string
@@ -80,6 +92,7 @@ export interface DomainPack {
     code: string
   }>
   actions?: ActionDefinition[]
+  routing?: PackRoutingHints
 }
 
 /** Typed helper for declaring a single UI component backed by a Zod schema. */

@@ -5,7 +5,8 @@
     "paths": {
       "@dsh-iui/core": ["../../packages/core/src/index.ts"],
       "@dsh-iui/pack-general": ["../../packages/pack-general/src/index.tsx"],
-      "@dsh-iui/pack-bi": ["../../packages/pack-bi/src/index.tsx"]
+      "@dsh-iui/pack-bi": ["../../packages/pack-bi/src/index.tsx"],
+      "@dsh-iui/pack-devops": ["../../packages/pack-devops/src/index.tsx"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]

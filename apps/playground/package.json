@@ -13,6 +13,7 @@
     "@dsh-iui/core": "workspace:*",
     "@dsh-iui/pack-general": "workspace:*",
     "@dsh-iui/pack-bi": "workspace:*",
+    "@dsh-iui/pack-devops": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }

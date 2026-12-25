@@ -96,11 +96,13 @@ export function PluginSettings({ form, subscribeForm, getFormVersion }: PluginSe
   const raw = snap.value
   const current: IntelligentUiConfigSnapshot = {
     enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : DEFAULT_CONFIG.enabled,
+    promptMode: raw?.promptMode === 'full' ? 'full' : DEFAULT_CONFIG.promptMode,
     showSourceToggle:
       typeof raw?.showSourceToggle === 'boolean' ? raw.showSourceToggle : DEFAULT_CONFIG.showSourceToggle,
     packs: {
       general: typeof raw?.packs?.general === 'boolean' ? raw.packs.general : DEFAULT_CONFIG.packs.general,
       bi: typeof raw?.packs?.bi === 'boolean' ? raw.packs.bi : DEFAULT_CONFIG.packs.bi,
+      devops: typeof raw?.packs?.devops === 'boolean' ? raw.packs.devops : DEFAULT_CONFIG.packs.devops,
       ...(raw?.packs ?? {}),
     },
   }
@@ -133,6 +135,14 @@ export function PluginSettings({ form, subscribeForm, getFormVersion }: PluginSe
       onToggle: (next) => form.set('enabled', next),
     },
     {
+      key: 'promptMode',
+      title: '渐进式按需披露 (Progressive)',
+      description: '常驻通用包，按对话意图、工具嗅探或按需工具动态唤醒 BI / DevOps 完整 Schema，大幅节省 System Prompt Token',
+      checked: current.promptMode === 'progressive',
+      dimWhenDisabled: true,
+      onToggle: (next) => form.set('promptMode', next ? 'progressive' : 'full'),
+    },
+    {
       key: 'packs.general',
       title: '通用对话组件包 (general)',
       description: '时间线、步骤条、对比、表单滑块、Quiz、受控沙盒 HTML 等 31 个通用原语',
@@ -143,10 +153,18 @@ export function PluginSettings({ form, subscribeForm, getFormVersion }: PluginSe
     {
       key: 'packs.bi',
       title: 'BI 数据分析组件包 (bi)',
-      description: 'KPI 网格、交互交叉筛选图表、瀑布图、热力图、明细表、SQL 下钻（关闭后零 Token 开销）',
+      description: 'KPI 网格、双轴/散点图表、指标树、透视表、留存队列、子弹图、桑基图、归因卡片、SQL 下钻等 14 个原语（关闭后零 Token 开销）',
       checked: current.packs.bi,
       dimWhenDisabled: true,
       onToggle: (next) => form.mutate([{ op: 'set', path: ['packs', 'bi'], value: next }]),
+    },
+    {
+      key: 'packs.devops',
+      title: 'DevTools & Ops 研发运维组件包 (devops)',
+      description: '服务拓扑、链路瀑布、API 调试器、日志诊断、文件树、Schema ERD、SLO、监控时序与审批制 Runbook 等 9 个原语（关闭后零 Token 开销）',
+      checked: current.packs.devops,
+      dimWhenDisabled: true,
+      onToggle: (next) => form.mutate([{ op: 'set', path: ['packs', 'devops'], value: next }]),
     },
     {
       key: 'showSourceToggle',

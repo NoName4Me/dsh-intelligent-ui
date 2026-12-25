@@ -7,7 +7,9 @@
       name: /Users/liuhongmei/jonge/self/dsh-intelligent-ui/packages/dsh-plugin/lib/index.js
       config:
         enabled: true
+        promptMode: progressive
         packs:
           general: true
           bi: true
+          devops: true
         showSourceToggle: false

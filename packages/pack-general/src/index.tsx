@@ -709,6 +709,10 @@ export const generalPack = definePack({
       requiresApproval: false,
     },
   ],
+  routing: {
+    alwaysResident: true,
+    summaryOneLiner: '通用布局、对比、时间线、步骤条、表单计算器、Quiz 与受控沙盒 HTML（31 个原语）',
+  },
   promptGuidelines: [
     'Compose interactive calculators with `SegmentedControl`/`Slider`/`Toggle` feeding computed expressions into `Metric` and `BarList`.',
     'Avoid heavy box nesting: put quiet `Metric` blocks directly inside one `Card` instead of wrapping every metric in its own `Card`.',

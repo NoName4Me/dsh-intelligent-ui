@@ -4,11 +4,11 @@
 
 **Streaming, safe, and pluggable Generative UI for DeepSeek Harness (`dsh` 0.3.0+)**
 
-Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · General + BI packs (39 components) · Native live plugin settings
+Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · General + BI + DevOps packs (54 components) · Native live plugin settings
 
 [简体中文](./README.md) · **English**
 
-[Live Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [Features](#-features) · [Architecture](#-how-it-works) · [Components](#-built-in-39-components) · [Quick Start](#-quick-start) · [Settings](#%EF%B8%8F-plugin-settings) · [Extend Packs](#-extending-with-custom-packs)
+[Live Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [Features](#-features) · [Architecture](#-how-it-works) · [Components](#-built-in-54-components) · [Quick Start](#-quick-start) · [Settings](#%EF%B8%8F-plugin-settings) · [Extend Packs](#-extending-with-custom-packs) · [Vertical Roadmap](./docs/vertical-packs-roadmap.md)
 
 <br />
 
@@ -40,7 +40,7 @@ Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · Gene
   - **Copy**: exports live readable Markdown reflecting current state (not raw JSX)
   - **Fullscreen**: true `createPortal` fullscreen view (`Esc` to exit)
   - **Source**: hidden by default; enabled only via the plugin's debug switch
-- **Native `dsh` Plugin Integration**: Provides an instant-save live settings panel via `plugins.bundle.config` and bridges `bi.drilldown` / `dsh.followup` actions directly back into the active conversation session.
+- **Native `dsh` Plugin Integration**: Provides an instant-save live settings panel via `plugins.bundle.config` and bridges `bi.drilldown`, `devops.*` diagnostics/approval-gated runbook requests, and `dsh.followup` actions directly back into the active conversation session.
 - **Zero-API-Key Live Playground**: Deployed on [GitHub Pages](https://noname4me.github.io/dsh-intelligent-ui/) with a streaming playback simulator, live pack toggles, dynamic System Prompt preview, and AST inspector.
 
 ---
@@ -59,7 +59,7 @@ flowchart LR
 
 ---
 
-## 📦 Built-in 39 Components
+## 📦 Built-in 54 Components
 
 ### `@dsh-iui/pack-general` (31 General Primitives)
 
@@ -70,17 +70,39 @@ flowchart LR
 | **Narrative & Interaction** | `Timeline` · `Steps` · `Checklist` · `Accordion` · `Tabs` · `Tab` · `Quiz` | Centered timeline rail, step indicators, interactive checklists, accordions, tabs & quizzes |
 | **Inputs & Escape Hatch** | `Slider` · `Toggle` · `Select` · `Input` · `SegmentedControl` · `Button` · `SandboxHtml` | Reactive calculators, segmented controls & CSP-isolated HTML/Canvas/SVG sandbox |
 
-### `@dsh-iui/pack-bi` (8 BI Analytics Primitives)
+### `@dsh-iui/pack-bi` (14 BI Analytics Primitives)
 
 | Component | Capabilities |
 | :--- | :--- |
-| `KpiCard` · `KpiGrid` | Single metric cards and responsive KPI grids with delta/trend styling |
-| `Chart` | Bar, stacked, line, area, pie & funnel charts with hover tooltips, crosshair, legend toggles & `onSelect` **cross-filtering** |
+| `KpiCard` · `KpiGrid` | Single metric cards and responsive KPI grids with delta/trend styling and inline sparklines |
+| `Chart` | Bar, stacked, line, area, pie, funnel, **dual-axis `combo`** & **4-quadrant `scatter`/bubble** charts with `referenceLine`, hover tooltips, legend toggles, `onSelect` **cross-filtering** & `bi.drilldown` |
 | `WaterfallChart` | Attribution waterfall chart breaking down positive and negative drivers |
 | `Heatmap` | 2D retention/correlation matrix with automatic color ramp and cell tooltips |
+| `MetricTree` | Hierarchical DuPont/KPI driver tree with expand/collapse, operator/share/variance badges & per-node drill-down |
+| `PivotTable` | Runtime row/col/measure/aggregation (`sum`/`avg`/`count`) pivot table with weighted totals & CSV export |
+| `CohortTable` | Retention cohort triangle with sample sizes, smooth cobalt ramp, weighted-average row & hover tooltip |
+| `BulletChart` | Goal/OKR attainment bullet chart with qualitative range bands, target marker & attainment % badge |
+| `SankeyChart` | Pure SVG multi-stage flow/attribution Sankey diagram with auto-stage layout, Bezier ribbons & hover highlight |
+| `InsightCard` | Anomaly alert & root-cause card with severity accent, delta badge, ranked drivers & one-click drill-down |
 | `DataTable` | Typed columns, search, sorting, pagination (3–50 rows), summary row & **CSV export** |
 | `FilterBar` | Multi-dimensional filter bar reactively linked to charts, KPIs, and tables |
 | `SqlBlock` | SQL viewer with one-click copy and session-connected **`bi.drilldown` follow-up** |
+
+### `@dsh-iui/pack-devops` (9 DevTools & Ops Primitives)
+
+| Component | Capabilities |
+| :--- | :--- |
+| `ServiceTopology` | Auto-layered dependency graph (Kahn layout with cycle fallback), status/edge highlighting & `devops.inspect_service` |
+| `TraceWaterfall` | Distributed trace waterfall with ms ruler, service colors, slow/error highlights & clickable span details |
+| `ApiInspector` | HTTP/RPC inspector with Response/Request/Headers tabs, status tone badge & one-click Copy `curl` |
+| `LogViewer` | Searchable log & stack-trace viewer with level chips, expandable stacks & **`devops.analyze_log` AI diagnosis** |
+| `FileTree` | Recursive collapsible PR/repo file tree with diff badges, triggering `devops.inspect_file` on click |
+| `SchemaErd` | Database ERD with PK/FK/nullable indicators and related-table highlighting |
+| `SloCard` | SLO error-budget card showing target vs actual, budget bar & burn-rate badge |
+| `MetricTimeSeries` | Pure SVG ops time-series with alert threshold lines, deploy annotations, legend toggles & hover crosshair |
+| `Runbook` | Incident runbook with severity badge, step progress, copyable commands & **approval-gated `devops.run_step`** |
+
+See **[`docs/vertical-packs-roadmap.md`](./docs/vertical-packs-roadmap.md)** (Chinese) for the architectural blueprint covering Finance, AMC, Product, Growth, Sales, STEM, Legal, and Supply Chain packs.
 
 ---
 
@@ -90,6 +112,8 @@ flowchart LR
 
 Open **[https://noname4me.github.io/dsh-intelligent-ui/](https://noname4me.github.io/dsh-intelligent-ui/)** to explore:
 - **BI Quarterly Revenue & Retention Dashboard**: click bars to cross-filter `KpiGrid`, `WaterfallChart`, `Heatmap`, `DataTable`, and `SqlBlock`
+- **BI Deep Attribution & Pivot Dashboard**: explore `InsightCard`, `MetricTree`, dual-axis `combo` / quadrant `scatter`, `BulletChart`, `PivotTable`, `CohortTable`, and `SankeyChart`
+- **DevTools & Ops Incident War Room**: live `SloCard`, `MetricTimeSeries`, `ServiceTopology`, `TraceWaterfall`, `ApiInspector`, `LogViewer`, `FileTree`, `SchemaErd`, and approval-gated `Runbook`
 - **Interactive Mortgage Calculator**: drag sliders to recalculate live without losing state while streaming
 - **Learning & Comparison Demos**: `Quiz`, `Timeline`, `Steps`, `Compare`, `Tabs`
 - **Isolated `SandboxHtml` Physics Demo**: live Canvas animation inside a network-less, non-same-origin iframe
@@ -142,9 +166,13 @@ Navigate to **Plugins → `@jonge/dsh-intelligent-ui` → 智能 UI 配置** in 
 | Setting | Default | Description |
 | :--- | :---: | :--- |
 | `enabled` | `true` | Master switch for `dsh-ui` / `iui` rendering and system prompt injection |
+| `promptMode` | `progressive` | Prompt disclosure mode: `progressive` (keeps general resident and wakes vertical packs via intent, tool sniffing, or `intelligent_ui_activate_pack`) or `full` (always expand all enabled packs) |
 | `packs.general` | `true` | General conversation pack (31 primitives) |
-| `packs.bi` | `true` | BI analytics pack (8 primitives; 0 prompt tokens when disabled) |
+| `packs.bi` | `true` | BI analytics pack (14 primitives; 0 prompt tokens when disabled) |
+| `packs.devops` | `true` | DevTools & Ops pack (9 primitives; 0 prompt tokens when disabled) |
 | `showSourceToggle` | `false` | Show the `Source` debug button in the hover toolbar (decoupled from global developer view) |
+
+> **Host Dataset Bridge (`dataset("<id>")`)**: The Host exposes `ctx.intelligentUi.publishDataset(sessionId, input)`, the `intelligent_ui_publish_dataset` tool, and the authenticated read-only endpoint `GET /api/intelligent-ui/datasets`. Generated `dsh-ui` blocks reference `dataset("q4_orders")` without inlining huge JSON arrays; the Client lazily hydrates rows with session isolation, 10k-row / 5MB limits, shallow-frozen read-only views, and LRU/TTL eviction.
 
 ---
 
@@ -180,13 +208,15 @@ export const devopsPack = definePack({
 ├── packages/
 │   ├── core/          # @dsh-iui/core — Catalog, prompt compiler, streaming parser, zero-eval AST evaluator, renderer & styles
 │   ├── pack-general/  # @dsh-iui/pack-general — 31 general conversation primitives & SandboxHtml
-│   ├── pack-bi/       # @dsh-iui/pack-bi — 8 BI analytics primitives, drilldown & CSV export
+│   ├── pack-bi/       # @dsh-iui/pack-bi — 14 BI analytics primitives, styles, drilldown & CSV export
+│   ├── pack-devops/   # @dsh-iui/pack-devops — 9 DevTools & Ops primitives, styles & approval-gated Runbook
 │   └── dsh-plugin/    # @jonge/dsh-intelligent-ui — DeepSeek Harness Host + Browser Client Cordis plugin
 ├── apps/
 │   └── playground/    # Static interactive workbench (deployed to GitHub Pages)
 ├── docs/
 │   ├── assets/        # README visual assets
-│   └── design-spec.md # Editorial Calm design & interaction specification
+│   ├── design-spec.md # Editorial Calm design & interaction specification
+│   └── vertical-packs-roadmap.md # Architectural blueprint & roadmap for vertical domain packs
 ├── scripts/
 │   └── dev-dsh.mjs    # Build, auto-link & launch dsh web in one command
 └── .github/workflows/ # CI / GitHub Pages / GitHub Release (+ optional npm OIDC)

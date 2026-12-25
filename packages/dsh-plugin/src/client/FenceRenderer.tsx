@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import {
   extractReadableMarkdown,
+  extractReferencedDatasetIds,
   IntelligentUiRenderer,
   type PackRegistry,
   type StateController,
@@ -24,6 +25,10 @@ export interface IntelligentUiFenceProps {
   /** Only true in developer mode or when explicitly configured. */
   showSourceToggle: boolean
   onAction?: (event: UiActionEvent) => ActionFeedback | void | Promise<ActionFeedback | void>
+  /** Optional pre-supplied datasets accessible via `dataset("<id>")`. */
+  datasets?: Record<string, unknown[]>
+  /** Optional lazy resolver invoked when `code` references `dataset("<id>")`. */
+  resolveDataset?: (id: string) => Promise<unknown[] | undefined>
   /** Optional hook for deterministic clipboard testing. */
   onCopyText?: (text: string) => void
 }
@@ -95,6 +100,8 @@ export function IntelligentUiFence({
   enabled,
   showSourceToggle,
   onAction,
+  datasets,
+  resolveDataset,
   onCopyText,
 }: IntelligentUiFenceProps): ReactNode {
   const inlineBodyRef = useRef<HTMLDivElement | null>(null)
@@ -107,6 +114,47 @@ export function IntelligentUiFence({
   const [sharedState, setSharedState] = useState<Record<string, unknown>>({})
   const [resetToken, setResetToken] = useState(0)
   const [isDirty, setIsDirty] = useState(false)
+  const [fetchedDatasets, setFetchedDatasets] = useState<Record<string, unknown[]>>({})
+
+  const referencedDatasetIds = useMemo(() => extractReferencedDatasetIds(code), [code])
+
+  useEffect(() => {
+    if (!resolveDataset || referencedDatasetIds.length === 0) return
+    let cancelled = false
+    const missing = referencedDatasetIds.filter(
+      (id) =>
+        !(datasets && Object.prototype.hasOwnProperty.call(datasets, id)) &&
+        !Object.prototype.hasOwnProperty.call(fetchedDatasets, id),
+    )
+    if (missing.length === 0) return
+    void Promise.all(
+      missing.map(async (id) => {
+        try {
+          const rows = await resolveDataset(id)
+          return rows ? ([id, rows] as const) : null
+        } catch {
+          return null
+        }
+      }),
+    ).then((results) => {
+      if (cancelled) return
+      const entries = results.filter((item): item is readonly [string, unknown[]] => item !== null)
+      if (entries.length === 0) return
+      setFetchedDatasets((prev) => {
+        const next = { ...prev }
+        for (const [id, rows] of entries) next[id] = rows
+        return next
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [datasets, fetchedDatasets, referencedDatasetIds, resolveDataset])
+
+  const mergedDatasets = useMemo(() => {
+    if (Object.keys(fetchedDatasets).length === 0 && !datasets) return undefined
+    return { ...fetchedDatasets, ...(datasets ?? {}) }
+  }, [datasets, fetchedDatasets])
 
   const stateController = useMemo<StateController>(
     () => ({ state: sharedState, setState: setSharedState, resetToken }),
@@ -149,6 +197,18 @@ export function IntelligentUiFence({
       } else if (event.name === 'bi.export_csv') {
         const payload = event.payload as { rowCount?: number } | undefined
         setToast({ message: `已导出 CSV（${payload?.rowCount ?? 0} 行）`, tone: 'ok' })
+      } else if (event.name === 'devops.inspect_service') {
+        const payload = event.payload as { label?: string; id?: string } | undefined
+        setToast({ message: `已选择排查服务：${payload?.label ?? payload?.id ?? '服务'}`, tone: 'ok' })
+      } else if (event.name === 'devops.inspect_file') {
+        const payload = event.payload as { name?: string; path?: string } | undefined
+        setToast({ message: `已选择审查文件：${payload?.name ?? payload?.path ?? '文件'}`, tone: 'ok' })
+      } else if (event.name === 'devops.analyze_log') {
+        const payload = event.payload as { matchedCount?: number } | undefined
+        setToast({ message: `已触发日志诊断（${payload?.matchedCount ?? 0} 条）`, tone: 'ok' })
+      } else if (event.name === 'devops.run_step') {
+        const payload = event.payload as { stepTitle?: string } | undefined
+        setToast({ message: `等待审批执行：${payload?.stepTitle ?? 'Runbook 步骤'}`, tone: 'warn' })
       } else if (event.name === 'dsh.followup') {
         setToast({ message: '已提交追问', tone: 'ok' })
       } else {
@@ -263,6 +323,7 @@ export function IntelligentUiFence({
                   code={code}
                   streaming={streaming}
                   registry={registry}
+                  datasets={mergedDatasets}
                   showStreamingHint={false}
                   stateController={stateController}
                   onDirtyChange={setIsDirty}
@@ -340,6 +401,7 @@ export function IntelligentUiFence({
           code={code}
           streaming={streaming}
           registry={registry}
+          datasets={mergedDatasets}
           showStreamingHint={false}
           stateController={stateController}
           onDirtyChange={setIsDirty}
