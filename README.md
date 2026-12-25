@@ -6,6 +6,8 @@
 
 零 `eval` 安全 AST 沙盒 · 流式容错与状态保活 · 通用 + BI 双领域包（39 个组件） · 原生插件热更新配置
 
+**简体中文** · [English](./README.en.md)
+
 [在线 Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [核心特性](#-核心特性) · [工作原理](#-工作原理) · [组件矩阵](#-内置-39-个组件一览) · [快速开始](#-快速开始) · [插件配置](#%EF%B8%8F-插件配置) · [扩展领域包](#-扩展垂直领域包)
 
 <br />
@@ -100,7 +102,7 @@ flowchart LR
 前往 [Releases](https://github.com/NoName4Me/dsh-intelligent-ui/releases) 获取最新 `.tgz` 直链（已内联全部 `@dsh-iui/*` 内部包与 `zod`，无 `workspace:*` 残留）：
 
 ```bash
-dsh plugin --profile web add https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/<TAG>/jonge-dsh-intelligent-ui-<VERSION>.tgz
+dsh plugin --profile web add https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/v0.1.0/jonge-dsh-intelligent-ui-0.1.0.tgz
 ```
 
 **方式二：本地一键开发调试（推荐贡献者）**

@@ -1,0 +1,199 @@
+<div align="center">
+
+# dsh-intelligent-ui
+
+**Streaming, safe, and pluggable Generative UI for DeepSeek Harness (`dsh` 0.3.0+)**
+
+Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · General + BI packs (39 components) · Native live plugin settings
+
+[简体中文](./README.md) · **English**
+
+[Live Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [Features](#-features) · [Architecture](#-how-it-works) · [Components](#-built-in-39-components) · [Quick Start](#-quick-start) · [Settings](#%EF%B8%8F-plugin-settings) · [Extend Packs](#-extending-with-custom-packs)
+
+<br />
+
+[![CI](https://github.com/NoName4Me/dsh-intelligent-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/NoName4Me/dsh-intelligent-ui/actions/workflows/ci.yml)
+[![Live Playground](https://img.shields.io/badge/Playground-Live%20Demo-4d6bfe?logo=githubpages&logoColor=white)](https://noname4me.github.io/dsh-intelligent-ui/)
+[![Release](https://img.shields.io/github/v/release/NoName4Me/dsh-intelligent-ui?include_prereleases&label=release&color=059669)](https://github.com/NoName4Me/dsh-intelligent-ui/releases)
+[![dsh](https://img.shields.io/badge/dsh-%3E%3D0.3.0-0f172a)](https://github.com/deepseek-ai/deepseek-harness)
+[![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-10.x-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1e293b.svg)](./LICENSE)
+
+<br />
+
+<img src="./docs/assets/hero-banner.svg" alt="dsh-intelligent-ui — Editorial Calm Generative UI cards for DeepSeek Harness" width="92%" />
+
+</div>
+
+---
+
+> Inspired by OpenAI's [How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/), incorporating engineering lessons from Google A2UI, OpenUI, MCP Apps, and Vercel `json-render`.
+
+## ✨ Features
+
+- **Fault-Tolerant Streaming & State Retention**: Custom incremental MDX/JSX parser auto-closes incomplete tags, ignores trailing partial nodes, and uses stable `pathKey` + incremental state initialization so sliders, tabs, and chart filters never flicker or lose state during streaming.
+- **Zero-`eval` Safe Sandbox**: Step-budgeted AST evaluator (blocks `__proto__`, `constructor`, `window`, `fetch`, `eval`, etc.), paired with URL sanitization and a strictly isolated `SandboxHtml` iframe (`allow-scripts`, no `allow-same-origin`).
+- **Pluggable Domain Packs (0 Tokens When Off)**: `definePack` bundles component schemas, prompt guidelines, few-shot examples, and actions into one contract; **disabling a pack drops its prompt tokens to zero**.
+- **Editorial Calm Design & Minimal Hover Toolbar**: Natively maps DeepSeek Harness `--dsw-alias-*` light/dark theme tokens and container queries. Hovering a card reveals a sleek floating pill:
+  - **Reset**: shown only when interactive state diverges from initial values
+  - **Copy**: exports live readable Markdown reflecting current state (not raw JSX)
+  - **Fullscreen**: true `createPortal` fullscreen view (`Esc` to exit)
+  - **Source**: hidden by default; enabled only via the plugin's debug switch
+- **Native `dsh` Plugin Integration**: Provides an instant-save live settings panel via `plugins.bundle.config` and bridges `bi.drilldown` / `dsh.followup` actions directly back into the active conversation session.
+- **Zero-API-Key Live Playground**: Deployed on [GitHub Pages](https://noname4me.github.io/dsh-intelligent-ui/) with a streaming playback simulator, live pack toggles, dynamic System Prompt preview, and AST inspector.
+
+---
+
+## 🧭 How It Works
+
+```mermaid
+flowchart LR
+  A["PackRegistry\n(Zod Single Source of Truth)"] --> B["compileSystemPrompt\n(0 Tokens When Off · interpolate: false)"]
+  B --> C["LLM Streaming Output\ndsh-ui / iui Fence"]
+  C --> D["Fault-Tolerant Parser\n(Auto-close · Stable pathKey)"]
+  D --> E["Zero-eval AST Evaluator\n(Step Budget · Isolated Sandbox)"]
+  E --> F["React Interactive UI\n(Theme-aware · True Fullscreen)"]
+  F -. "bi.drilldown / dsh.followup" .-> C
+```
+
+---
+
+## 📦 Built-in 39 Components
+
+### `@dsh-iui/pack-general` (31 General Primitives)
+
+| Category | Components | Capabilities |
+| :--- | :--- | :--- |
+| **Layout & Typography** | `Stack` · `Grid` · `Card` · `Divider` · `Text` · `Badge` · `Callout` · `Quote` · `Markdown` | Container-query responsive grids, clean visual hierarchy, safe inline Markdown |
+| **Data Display & Comparison** | `Metric` · `KeyValue` · `Progress` · `Compare` · `Table` · `BarList` · `CodeDiff` · `LinkCard` | KPI tiles, key-value lists, progress bars, side-by-side comparisons, rankings, diffs & link cards |
+| **Narrative & Interaction** | `Timeline` · `Steps` · `Checklist` · `Accordion` · `Tabs` · `Tab` · `Quiz` | Centered timeline rail, step indicators, interactive checklists, accordions, tabs & quizzes |
+| **Inputs & Escape Hatch** | `Slider` · `Toggle` · `Select` · `Input` · `SegmentedControl` · `Button` · `SandboxHtml` | Reactive calculators, segmented controls & CSP-isolated HTML/Canvas/SVG sandbox |
+
+### `@dsh-iui/pack-bi` (8 BI Analytics Primitives)
+
+| Component | Capabilities |
+| :--- | :--- |
+| `KpiCard` · `KpiGrid` | Single metric cards and responsive KPI grids with delta/trend styling |
+| `Chart` | Bar, stacked, line, area, pie & funnel charts with hover tooltips, crosshair, legend toggles & `onSelect` **cross-filtering** |
+| `WaterfallChart` | Attribution waterfall chart breaking down positive and negative drivers |
+| `Heatmap` | 2D retention/correlation matrix with automatic color ramp and cell tooltips |
+| `DataTable` | Typed columns, search, sorting, pagination (3–50 rows), summary row & **CSV export** |
+| `FilterBar` | Multi-dimensional filter bar reactively linked to charts, KPIs, and tables |
+| `SqlBlock` | SQL viewer with one-click copy and session-connected **`bi.drilldown` follow-up** |
+
+---
+
+## 🚀 Quick Start
+
+### 1. Try the Live Playground (No Install or API Key)
+
+Open **[https://noname4me.github.io/dsh-intelligent-ui/](https://noname4me.github.io/dsh-intelligent-ui/)** to explore:
+- **BI Quarterly Revenue & Retention Dashboard**: click bars to cross-filter `KpiGrid`, `WaterfallChart`, `Heatmap`, `DataTable`, and `SqlBlock`
+- **Interactive Mortgage Calculator**: drag sliders to recalculate live without losing state while streaming
+- **Learning & Comparison Demos**: `Quiz`, `Timeline`, `Steps`, `Compare`, `Tabs`
+- **Isolated `SandboxHtml` Physics Demo**: live Canvas animation inside a network-less, non-same-origin iframe
+- **Fault-Tolerance Scenarios** & **live System Prompt token diffing when toggling packs**
+
+### 2. Install into DeepSeek Harness (`dsh >= 0.3.0`)
+
+**Option A: GitHub Release Tarball (Zero Config)**
+
+All internal `@dsh-iui/*` packages and `zod` are bundled with zero `workspace:*` residue. Grab the latest release from [Releases](https://github.com/NoName4Me/dsh-intelligent-ui/releases):
+
+```bash
+dsh plugin --profile web add https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/v0.1.0/jonge-dsh-intelligent-ui-0.1.0.tgz
+```
+
+**Option B: Local One-Command Dev Setup (Contributors)**
+
+```bash
+git clone https://github.com/NoName4Me/dsh-intelligent-ui.git
+cd dsh-intelligent-ui
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` builds all packages, checks `~/.dsh/profiles/web/package.json`, auto-links `@jonge/dsh-intelligent-ui` if missing, and launches `esbuild --watch` alongside `dsh web` (forward args with `pnpm dev -- --port 3080 --no-open`).
+
+Manual install / uninstall:
+
+```bash
+pnpm install:dsh
+pnpm uninstall:dsh
+```
+
+### 3. Development Commands
+
+```bash
+pnpm build            # Build all packages, dsh plugin & playground
+pnpm test             # Run unit tests (rendering, safety, streaming, settings UI)
+pnpm typecheck        # Strict TypeScript check across workspace
+pnpm dev:playground   # Start local Playground (http://localhost:5178)
+pnpm dsh:check        # Inspect composed Host config
+```
+
+---
+
+## ⚙️ Plugin Settings
+
+Navigate to **Plugins → `@jonge/dsh-intelligent-ui` → 智能 UI 配置** in the `dsh` sidebar. Every toggle saves immediately and hot-reloads without restarting:
+
+| Setting | Default | Description |
+| :--- | :---: | :--- |
+| `enabled` | `true` | Master switch for `dsh-ui` / `iui` rendering and system prompt injection |
+| `packs.general` | `true` | General conversation pack (31 primitives) |
+| `packs.bi` | `true` | BI analytics pack (8 primitives; 0 prompt tokens when disabled) |
+| `showSourceToggle` | `false` | Show the `Source` debug button in the hover toolbar (decoupled from global developer view) |
+
+---
+
+## 🧩 Extending with Custom Packs
+
+Any vertical domain pack (e.g. `pack-devops`, `pack-finance`) implements the same `definePack` contract:
+
+```ts
+import { definePack } from '@dsh-iui/core'
+
+export const devopsPack = definePack({
+  id: 'devops',
+  name: 'DevOps',
+  description: 'Deployments, logs & incident diagnostics',
+  version: '0.1.0',
+  defaultEnabled: true,
+  priority: 30,
+  components: [/* Zod prop schemas + React renderers */],
+  promptGuidelines: ['Highlight crashing pods and restart counts first.'],
+  fewShotExamples: [],
+})
+
+// Host hot-registration:   ctx.intelligentUi.registerPack(devopsPack)
+// Client hot-registration: ctx.intelligentUiClient.registerPack(devopsPack)
+```
+
+---
+
+## 🗂 Repository Structure
+
+```text
+.
+├── packages/
+│   ├── core/          # @dsh-iui/core — Catalog, prompt compiler, streaming parser, zero-eval AST evaluator, renderer & styles
+│   ├── pack-general/  # @dsh-iui/pack-general — 31 general conversation primitives & SandboxHtml
+│   ├── pack-bi/       # @dsh-iui/pack-bi — 8 BI analytics primitives, drilldown & CSV export
+│   └── dsh-plugin/    # @jonge/dsh-intelligent-ui — DeepSeek Harness Host + Browser Client Cordis plugin
+├── apps/
+│   └── playground/    # Static interactive workbench (deployed to GitHub Pages)
+├── docs/
+│   ├── assets/        # README visual assets
+│   └── design-spec.md # Editorial Calm design & interaction specification
+├── scripts/
+│   └── dev-dsh.mjs    # Build, auto-link & launch dsh web in one command
+└── .github/workflows/ # CI / GitHub Pages / GitHub Release (+ optional npm OIDC)
+```
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](./LICENSE) · Copyright © 2026 [NoName4Me](https://github.com/NoName4Me)
