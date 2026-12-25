@@ -12,6 +12,9 @@ import { PackRegistry, type DomainPack, type UiActionEvent } from '@dsh-iui/core
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
 import { devopsPack } from '@dsh-iui/pack-devops'
+import { financePack } from '@dsh-iui/pack-finance'
+import { productPack } from '@dsh-iui/pack-product'
+import { amcPack } from '@dsh-iui/pack-amc'
 import { IntelligentUiFence, type ActionFeedback } from './FenceRenderer.js'
 import { PluginSettings, type ConfigFormLike } from './PluginSettings.js'
 import { DATASET_ROUTE_PATH, DEFAULT_CONFIG, type IntelligentUiConfigSnapshot } from '../shared.js'
@@ -94,6 +97,9 @@ function readClientConfig(raw: unknown): IntelligentUiConfigSnapshot {
       general: obj.packs?.general ?? DEFAULT_CONFIG.packs.general,
       bi: obj.packs?.bi ?? DEFAULT_CONFIG.packs.bi,
       devops: obj.packs?.devops ?? DEFAULT_CONFIG.packs.devops,
+      finance: obj.packs?.finance ?? DEFAULT_CONFIG.packs.finance,
+      product: obj.packs?.product ?? DEFAULT_CONFIG.packs.product,
+      amc: obj.packs?.amc ?? DEFAULT_CONFIG.packs.amc,
       ...(obj.packs ?? {}),
     },
   }
@@ -222,6 +228,186 @@ export async function dispatchClientAction(
     }
   }
 
+  if (event.name === 'finance.drilldown_ticker') {
+    const payload = event.payload as {
+      ticker?: string
+      label?: string
+      returnRate?: number
+      volatility?: number
+      sharpe?: number
+    } | undefined
+    const name = payload?.label ?? payload?.ticker ?? '目标标的'
+    const text = `请对标的「${name}」${payload?.ticker ? `（代码：${payload.ticker}）` : ''}进行深度投研下钻分析（年化收益：${payload?.returnRate ?? '-'}%，波动率：${payload?.volatility ?? '-'}%，夏普：${payload?.sharpe ?? '-'}）。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: `已发送标的下钻：${name}`, tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'finance.save_model_snapshot') {
+    const payload = event.payload as { modelName?: string; dataAsOf?: string; source?: string } | undefined
+    const modelName = payload?.modelName ?? '估值模型'
+    const text = `【需人工审批确认】请审核是否保存模型快照「${modelName}」（数据截至：${payload?.dataAsOf ?? '未标注'}，来源：${payload?.source ?? '未标注'}）。未获确认前请勿写入工作区。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交模型快照保存审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'finance.draft_rebalance_order') {
+    const payload = event.payload as { title?: string; totalAmount?: number; currency?: string } | undefined
+    const title = payload?.title ?? '资产配置组合'
+    const text = `【需人工审批确认 · Dry-Run 草案】请审核「${title}」的调仓单草案（金额：${payload?.totalAmount ?? '-'} ${payload?.currency ?? 'CNY'}）。本操作仅生成草案，未获确认前请勿执行任何实盘交易。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交调仓单草案审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'product.export_prd_section') {
+    const payload = event.payload as { title?: string; winnerLabel?: string; markdown?: string } | undefined
+    const title = payload?.title ?? '决策矩阵'
+    const text = `请将「${title}」${payload?.winnerLabel ? `（推荐方案：${payload.winnerLabel}）` : ''}的结论整理为 PRD 决策章节并补充风险与上线验收项。${payload?.markdown ? `\n\n${payload.markdown}` : ''}`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: `已导出 PRD 章节：${title}`, tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'product.create_issue') {
+    const payload = event.payload as {
+      source?: string
+      title?: string
+      opportunity?: string
+      stageLabel?: string
+      horizon?: string
+    } | undefined
+    const title = payload?.title ?? payload?.opportunity ?? '需求项'
+    const text = `【需人工审批确认】请审核是否从「${payload?.source ?? '产品规划'}」${payload?.stageLabel ? `（阶段：${payload.stageLabel}）` : ''}创建 Issue：「${title}」${payload?.horizon ? `（排期：${payload.horizon}）` : ''}。未获确认前请勿自动写入外部系统。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交创建 Issue 审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'product.update_status') {
+    const payload = event.payload as {
+      boardTitle?: string
+      cardId?: string
+      cardTitle?: string
+      fromColumnId?: string
+      toColumnId?: string
+    } | undefined
+    const cardTitle = payload?.cardTitle ?? payload?.cardId ?? '任务卡片'
+    const text = `【需人工审批确认】请审核是否将看板「${payload?.boardTitle ?? 'Sprint'}」的任务「${cardTitle}」状态从 \`${payload?.fromColumnId ?? '?'}\` 变更为 \`${payload?.toColumnId ?? '?'}\`。未获确认前请勿同步外部系统。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交状态变更审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'product.sync_roadmap') {
+    const payload = event.payload as {
+      title?: string
+      release?: string
+      taskLabel?: string
+      start?: string
+      end?: string
+    } | undefined
+    const target = payload?.release ?? payload?.taskLabel ?? payload?.title ?? '路线图'
+    const text = `【需人工审批确认】请审核是否同步路线图/发布评审变更：「${target}」${payload?.start || payload?.end ? `（${payload?.start ?? ''} → ${payload?.end ?? ''}）` : ''}。未获确认前请勿自动同步外部系统。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交路线图同步审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'amc.inspect_asset') {
+    const payload = event.payload as {
+      id?: string
+      label?: string
+      kind?: string
+      mode?: string
+      status?: string
+    } | undefined
+    const target = payload?.label ?? payload?.id ?? '目标资产'
+    const text = `请穿透排查资产/主体「${target}」${payload?.kind ? `（类型：${payload.kind}）` : payload?.mode ? `（模式：${payload.mode}）` : ''}${payload?.status ? `，状态：${payload.status}` : ''} 的权属、担保链、抵质押顺位与清收预期。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: `已发送资产穿透排查：${target}`, tone: 'ok' }
+        : { message: `未发送（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'amc.escalate_risk') {
+    const payload = event.payload as {
+      projectCode?: string
+      title?: string
+      stageLabel?: string
+      severity?: string
+      category?: string
+      caseNo?: string
+    } | undefined
+    const target = payload?.title ?? payload?.stageLabel ?? '风险事项'
+    const text = `【需人工审批确认 · 风险升级】请审核是否升级风险事项「${target}」${payload?.projectCode ? `（项目：${payload.projectCode}）` : ''}${payload?.caseNo ? `（案号：${payload.caseNo}）` : ''}${payload?.severity ? `，级别：${payload.severity}` : ''}${payload?.category ? `，类别：${payload.category}` : ''}。未获确认前请勿自动发送升级通知。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交风险升级审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'amc.export_ic_memo') {
+    const payload = event.payload as {
+      projectCode?: string
+      title?: string
+      scenarioName?: string
+      stage?: string
+    } | undefined
+    const target = payload?.title ?? payload?.scenarioName ?? '投决备忘录'
+    const text = `【需人工审批确认】请审核并确认是否导出投决备忘录草案「${target}」${payload?.projectCode ? `（项目编号：${payload.projectCode}）` : ''}${payload?.stage ? `（阶段：${payload.stage}）` : ''}。未获确认前请勿自动归档或外发。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交投决备忘录导出审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
+  if (event.name === 'amc.request_valuation_update') {
+    const payload = event.payload as {
+      id?: string
+      name?: string
+      collateralType?: string
+      location?: string
+      seizureOrder?: string
+    } | undefined
+    const target = payload?.name ?? payload?.id ?? '抵押物'
+    const text = `【需人工审批确认】请审核是否为抵押物「${target}」（类型：${payload?.collateralType ?? '未标注'}${payload?.location ? `，位置：${payload.location}` : ''}${payload?.seizureOrder ? `，查封顺位：${payload.seizureOrder}` : ''}）发起第三方重估申请。未获确认前请勿自动派单。`
+    if (sendFollowup) {
+      const res = await sendFollowup(text)
+      return res.sent
+        ? { message: '已提交重估申请审批（未自动执行）', tone: 'warn' }
+        : { message: `未提交审批（${res.reason ?? '无会话'}）`, tone: 'warn' }
+    }
+  }
+
   if (event.name === 'dsh.followup') {
     const payload = event.payload as { text?: string } | undefined
     if (payload?.text && sendFollowup) {
@@ -242,6 +428,9 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(() => registry.registerPack(generalPack), 'intelligent-ui:client-pack-general')
   ctx.effect(() => registry.registerPack(biPack), 'intelligent-ui:client-pack-bi')
   ctx.effect(() => registry.registerPack(devopsPack), 'intelligent-ui:client-pack-devops')
+  ctx.effect(() => registry.registerPack(financePack), 'intelligent-ui:client-pack-finance')
+  ctx.effect(() => registry.registerPack(productPack), 'intelligent-ui:client-pack-product')
+  ctx.effect(() => registry.registerPack(amcPack), 'intelligent-ui:client-pack-amc')
 
   let liveConfig: IntelligentUiConfigSnapshot = { ...DEFAULT_CONFIG, packs: { ...DEFAULT_CONFIG.packs } }
   let configVersion = 0
@@ -392,7 +581,7 @@ export function apply(ctx: ClientContext): void {
       },
       (props: { view?: 'summary' | 'page' }) => {
         if (props?.view === 'summary') {
-          return '控制智能 UI 总开关、通用/BI/DevOps 领域包及源码调试按钮'
+          return '控制智能 UI 总开关、渐进披露模式与 6 大领域包（通用/BI/DevOps/金融/产品/AMC，共 80 个原语）及源码调试按钮'
         }
         return (
           <PluginSettings

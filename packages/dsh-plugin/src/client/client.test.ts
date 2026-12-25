@@ -103,4 +103,88 @@ describe('dsh-plugin client session followup bridge', () => {
     expect(sendFollowup).toHaveBeenLastCalledWith(expect.stringContaining('审批'))
     expect(sendFollowup).toHaveBeenLastCalledWith(expect.stringContaining('kubectl rollout undo'))
   })
+
+  it('routes all 11 finance, product, and amc actions with approval-gated wording on the 8 mutating ones', async () => {
+    const sendFollowup = vi.fn().mockResolvedValue({ sent: true })
+
+    // Finance (1 ok, 2 approval-gated)
+    expect(
+      await dispatchClientAction(
+        { name: 'finance.drilldown_ticker', payload: { ticker: '600519.SH', label: '贵州茅台', returnRate: 12, volatility: 22, sharpe: 0.45 }, timestamp: 10 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已发送标的下钻：贵州茅台', tone: 'ok' })
+
+    const finSave = await dispatchClientAction(
+      { name: 'finance.save_model_snapshot', payload: { modelName: 'DCF-Base', dataAsOf: '2026-12-24', source: '模拟示例' }, timestamp: 11 },
+      sendFollowup,
+    )
+    expect(finSave).toEqual({ message: '已提交模型快照保存审批（未自动执行）', tone: 'warn' })
+
+    const finRebal = await dispatchClientAction(
+      { name: 'finance.draft_rebalance_order', payload: { title: '核心组合', totalAmount: 500000, currency: 'CNY' }, timestamp: 12 },
+      sendFollowup,
+    )
+    expect(finRebal).toEqual({ message: '已提交调仓单草案审批（未自动执行）', tone: 'warn' })
+
+    // Product (1 ok, 3 approval-gated)
+    expect(
+      await dispatchClientAction(
+        { name: 'product.export_prd_section', payload: { title: '检索引擎选型', winnerLabel: 'Elasticsearch' }, timestamp: 13 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已导出 PRD 章节：检索引擎选型', tone: 'ok' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'product.create_issue', payload: { source: 'PriorityMatrix', title: 'SSO 登录', horizon: 'now' }, timestamp: 14 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交创建 Issue 审批（未自动执行）', tone: 'warn' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'product.update_status', payload: { boardTitle: 'Sprint 18', cardTitle: 'OAuth 回调', fromColumnId: 'doing', toColumnId: 'review' }, timestamp: 15 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交状态变更审批（未自动执行）', tone: 'warn' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'product.sync_roadmap', payload: { release: 'v2.4.0' }, timestamp: 16 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交路线图同步审批（未自动执行）', tone: 'warn' })
+
+    // AMC (1 ok, 3 approval-gated)
+    expect(
+      await dispatchClientAction(
+        { name: 'amc.inspect_asset', payload: { id: 'col1', label: '松江厂房', kind: 'collateral', status: 'seized' }, timestamp: 17 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已发送资产穿透排查：松江厂房', tone: 'ok' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'amc.escalate_risk', payload: { projectCode: 'AMC-2026-SH08', title: '续封临期', severity: 'critical' }, timestamp: 18 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交风险升级审批（未自动执行）', tone: 'warn' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'amc.export_ic_memo', payload: { projectCode: 'AMC-2026-SH08', title: '华东不良包投决', stage: 'ic_review' }, timestamp: 19 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交投决备忘录导出审批（未自动执行）', tone: 'warn' })
+
+    expect(
+      await dispatchClientAction(
+        { name: 'amc.request_valuation_update', payload: { name: '松江工业厂房', collateralType: 'industrial', seizureOrder: '一封' }, timestamp: 20 },
+        sendFollowup,
+      ),
+    ).toEqual({ message: '已提交重估申请审批（未自动执行）', tone: 'warn' })
+
+    expect(sendFollowup).toHaveBeenCalledTimes(11)
+  })
 })

@@ -56,15 +56,27 @@ importers:
       '@dsh-iui/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@dsh-iui/pack-amc':
+        specifier: workspace:*
+        version: link:../../packages/pack-amc
       '@dsh-iui/pack-bi':
         specifier: workspace:*
         version: link:../../packages/pack-bi
       '@dsh-iui/pack-devops':
         specifier: workspace:*
         version: link:../../packages/pack-devops
+      '@dsh-iui/pack-finance':
+        specifier: workspace:*
+        version: link:../../packages/pack-finance
       '@dsh-iui/pack-general':
         specifier: workspace:*
         version: link:../../packages/pack-general
+      '@dsh-iui/pack-product':
+        specifier: workspace:*
+        version: link:../../packages/pack-product
+      '@dsh-iui/viz':
+        specifier: workspace:*
+        version: link:../../packages/viz
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -96,15 +108,42 @@ importers:
       '@dsh-iui/core':
         specifier: workspace:*
         version: link:../core
+      '@dsh-iui/pack-amc':
+        specifier: workspace:*
+        version: link:../pack-amc
       '@dsh-iui/pack-bi':
         specifier: workspace:*
         version: link:../pack-bi
       '@dsh-iui/pack-devops':
         specifier: workspace:*
         version: link:../pack-devops
+      '@dsh-iui/pack-finance':
+        specifier: workspace:*
+        version: link:../pack-finance
       '@dsh-iui/pack-general':
         specifier: workspace:*
         version: link:../pack-general
+      '@dsh-iui/pack-product':
+        specifier: workspace:*
+        version: link:../pack-product
+      '@dsh-iui/viz':
+        specifier: workspace:*
+        version: link:../viz
+
+  packages/pack-amc:
+    dependencies:
+      '@dsh-iui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@dsh-iui/viz':
+        specifier: workspace:*
+        version: link:../viz
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
 
   packages/pack-bi:
     dependencies:
@@ -130,6 +169,21 @@ importers:
         specifier: ^3.24.2
         version: 3.25.76
 
+  packages/pack-finance:
+    dependencies:
+      '@dsh-iui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@dsh-iui/viz':
+        specifier: workspace:*
+        version: link:../viz
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
   packages/pack-general:
     dependencies:
       '@dsh-iui/core':
@@ -141,6 +195,27 @@ importers:
       zod:
         specifier: ^3.24.2
         version: 3.25.76
+
+  packages/pack-product:
+    dependencies:
+      '@dsh-iui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@dsh-iui/viz':
+        specifier: workspace:*
+        version: link:../viz
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
+  packages/viz:
+    dependencies:
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
 
 packages:
 

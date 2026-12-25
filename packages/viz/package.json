@@ -1,0 +1,23 @@
+{
+  "name": "@dsh-iui/viz",
+  "version": "0.1.0",
+  "description": "Zero-dependency shared SVG visualization primitives and financial math helpers for dsh-intelligent-ui",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": ["dist", "src/styles.css"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0"
+  }
+}

@@ -1,0 +1,683 @@
+/* @dsh-iui/pack-finance — Editorial Calm Finance & Valuation styles
+ * Scoped cleanly under .dsh-iui-fin-* with --dsh-iui-* tokens and @container dsh-iui responsiveness.
+ */
+
+.dsh-iui-fin-card {
+  background: var(--dsh-iui-surface, #ffffff);
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  border-radius: var(--dsh-iui-radius-lg, 14px);
+  box-shadow: var(--dsh-iui-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-fin-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dsh-iui-fin-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-subtitle {
+  font-size: 12px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-fin-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.04));
+  gap: 2px;
+}
+
+.dsh-iui-fin-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.dsh-iui-fin-seg-btn:hover {
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-seg-btn.is-active {
+  background: var(--dsh-iui-surface, #ffffff);
+  color: var(--dsh-iui-text, #0f172a);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.dsh-iui-fin-pill-btn {
+  appearance: none;
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.1));
+  background: var(--dsh-iui-surface, #ffffff);
+  color: var(--dsh-iui-text-muted, #64748b);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.dsh-iui-fin-pill-btn:hover {
+  color: var(--dsh-iui-text, #0f172a);
+  border-color: var(--dsh-iui-border-strong, rgba(15, 23, 42, 0.22));
+}
+
+.dsh-iui-fin-pill-btn.is-active {
+  color: var(--dsh-iui-text, #0f172a);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.04));
+}
+
+.dsh-iui-fin-pill-btn.is-inactive {
+  opacity: 0.45;
+}
+
+.dsh-iui-fin-swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dsh-iui-fin-action-btn {
+  appearance: none;
+  border: 1px solid var(--dsh-iui-accent, #4d6bfe);
+  background: var(--dsh-iui-accent, #4d6bfe);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.dsh-iui-fin-action-btn:hover {
+  opacity: 0.92;
+}
+
+.dsh-iui-fin-action-btn--quiet {
+  background: transparent;
+  color: var(--dsh-iui-accent, #4d6bfe);
+  border-color: var(--dsh-iui-hairline, rgba(77, 107, 254, 0.28));
+}
+
+.dsh-iui-fin-action-btn--quiet:hover {
+  background: rgba(77, 107, 254, 0.07);
+}
+
+.dsh-iui-fin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dsh-iui-fin-badge--positive {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+}
+.dsh-iui-fin-badge--danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+.dsh-iui-fin-badge--warning {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+.dsh-iui-fin-badge--info {
+  background: rgba(77, 107, 254, 0.12);
+  color: #3651d4;
+}
+.dsh-iui-fin-badge--neutral {
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.06));
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-fin-footmeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dsh-iui-fin-kpi-cell {
+  padding: 10px 12px;
+  border-radius: var(--dsh-iui-radius-md, 10px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.035));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dsh-iui-fin-kpi-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-fin-kpi-value {
+  font-size: 18px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-kpi-sub {
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── CandlestickChart ───────────────────────────────────────────────────── */
+.dsh-iui-fin-ohlc-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-ohlc-bar strong {
+  color: var(--dsh-iui-text, #0f172a);
+  font-weight: 650;
+  margin-left: 3px;
+}
+
+/* ── SensitivityMatrix ──────────────────────────────────────────────────── */
+.dsh-iui-fin-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dsh-iui-fin-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-matrix th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsh-iui-text-muted, #64748b);
+  padding: 5px 7px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dsh-iui-fin-matrix th.dsh-iui-fin-matrix-corner {
+  text-align: left;
+  font-size: 10.5px;
+}
+
+.dsh-iui-fin-matrix th.dsh-iui-fin-matrix-rowhead {
+  text-align: right;
+  padding-right: 8px;
+}
+
+.dsh-iui-fin-matrix-cell {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 7px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-matrix-cell:hover,
+.dsh-iui-fin-matrix-cell:focus-visible {
+  outline: none;
+  border-color: var(--dsh-iui-accent, #4d6bfe);
+}
+
+.dsh-iui-fin-matrix-cell.is-baseline {
+  border-color: var(--dsh-iui-text, #0f172a);
+  font-weight: 700;
+}
+
+.dsh-iui-fin-matrix-cell.is-selected {
+  border-color: var(--dsh-iui-accent, #4d6bfe);
+  box-shadow: 0 0 0 1px var(--dsh-iui-accent, #4d6bfe);
+}
+
+.dsh-iui-fin-matrix-val {
+  font-weight: 620;
+  line-height: 1.25;
+}
+
+.dsh-iui-fin-matrix-diff {
+  font-size: 10px;
+  opacity: 0.78;
+  line-height: 1.2;
+}
+
+.dsh-iui-fin-matrix-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.035));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── FinancialStatement ─────────────────────────────────────────────────── */
+.dsh-iui-fin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dsh-iui-fin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-table th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsh-iui-text-muted, #64748b);
+  text-align: right;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.12));
+  white-space: nowrap;
+}
+
+.dsh-iui-fin-table th:first-child,
+.dsh-iui-fin-table td:first-child {
+  text-align: left;
+  padding-left: 6px;
+}
+
+.dsh-iui-fin-table td {
+  padding: 7px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.06));
+  white-space: nowrap;
+}
+
+.dsh-iui-fin-table tr.is-subtotal td {
+  font-weight: 650;
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.025));
+  border-top: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.1));
+}
+
+.dsh-iui-fin-table tr.is-total td {
+  font-weight: 700;
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.04));
+  border-top: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.16));
+  border-bottom: 2px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.18));
+}
+
+.dsh-iui-fin-row-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-right: 5px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsh-iui-text-muted, #64748b);
+  cursor: pointer;
+  font-size: 10px;
+  transition: transform 140ms ease;
+}
+
+.dsh-iui-fin-row-toggle.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.dsh-iui-fin-neg {
+  color: #dc2626;
+}
+
+.dsh-iui-fin-pos {
+  color: #059669;
+}
+
+/* ── PortfolioAllocator ─────────────────────────────────────────────────── */
+.dsh-iui-fin-alloc-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.06));
+  gap: 1px;
+}
+
+.dsh-iui-fin-alloc-seg {
+  height: 100%;
+  transition: width 160ms ease;
+}
+
+.dsh-iui-fin-alloc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dsh-iui-fin-alloc-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.3fr) minmax(110px, 2fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.dsh-iui-fin-alloc-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 560;
+  min-width: 0;
+}
+
+.dsh-iui-fin-alloc-meta {
+  font-size: 10.5px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-fin-slider {
+  width: 100%;
+  accent-color: var(--dsh-iui-accent, #4d6bfe);
+  cursor: pointer;
+}
+
+.dsh-iui-fin-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dsh-iui-fin-alloc-val {
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 54px;
+}
+
+.dsh-iui-fin-lock-btn {
+  appearance: none;
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.12));
+  background: transparent;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dsh-iui-fin-lock-btn.is-locked {
+  background: rgba(77, 107, 254, 0.12);
+  border-color: rgba(77, 107, 254, 0.35);
+  color: var(--dsh-iui-accent, #4d6bfe);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .dsh-iui-fin-lock-btn.is-locked,
+.dark .dsh-iui-fin-lock-btn.is-locked {
+  background: rgba(99, 130, 255, 0.22);
+  border-color: rgba(129, 155, 255, 0.55);
+  color: #a5b9ff;
+}
+
+/* ── CashflowSchedule ───────────────────────────────────────────────────── */
+.dsh-iui-fin-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.035));
+}
+
+.dsh-iui-fin-rate-label {
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-fin-rate-val {
+  font-size: 13px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ── MacroCalendar ──────────────────────────────────────────────────────── */
+.dsh-iui-fin-cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dsh-iui-fin-cal-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1.5fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: var(--dsh-iui-radius-md, 10px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.03));
+  font-size: 12px;
+}
+
+.dsh-iui-fin-cal-time {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-size: 11px;
+}
+
+.dsh-iui-fin-cal-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dsh-iui-fin-cal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-fin-cal-title {
+  font-weight: 600;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-fin-cal-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dsh-iui-fin-cal-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 44px;
+}
+
+.dsh-iui-fin-cal-metric-label {
+  font-size: 10px;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-fin-cal-metric-val {
+  font-size: 12px;
+  font-weight: 620;
+}
+
+.dsh-iui-fin-empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+/* ── ComplianceDisclaimer ───────────────────────────────────────────────── */
+.dsh-iui-fin-disclaimer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+  border-radius: var(--dsh-iui-radius-md, 10px);
+  background: var(--dsh-iui-surface-subtle, rgba(15, 23, 42, 0.035));
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-fin-disclaimer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.dsh-iui-fin-disclaimer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Container-query responsiveness (~720px chat column) ────────────────── */
+@container dsh-iui (max-width: 560px) {
+  .dsh-iui-fin-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dsh-iui-fin-alloc-row {
+    grid-template-columns: minmax(90px, 1fr) minmax(90px, 1.4fr) auto;
+  }
+
+  .dsh-iui-fin-cal-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .dsh-iui-fin-cal-metrics {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@container dsh-iui (max-width: 400px) {
+  .dsh-iui-fin-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .dsh-iui-fin-alloc-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-iui-fin-seg-btn,
+  .dsh-iui-fin-pill-btn,
+  .dsh-iui-fin-action-btn,
+  .dsh-iui-fin-matrix-cell,
+  .dsh-iui-fin-alloc-seg,
+  .dsh-iui-fin-row-toggle {
+    transition: none;
+  }
+}

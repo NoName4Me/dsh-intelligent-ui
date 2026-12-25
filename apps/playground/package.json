@@ -1,6 +1,6 @@
 {
   "name": "@dsh-iui/playground",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,9 +11,13 @@
   },
   "dependencies": {
     "@dsh-iui/core": "workspace:*",
+    "@dsh-iui/viz": "workspace:*",
     "@dsh-iui/pack-general": "workspace:*",
     "@dsh-iui/pack-bi": "workspace:*",
     "@dsh-iui/pack-devops": "workspace:*",
+    "@dsh-iui/pack-finance": "workspace:*",
+    "@dsh-iui/pack-product": "workspace:*",
+    "@dsh-iui/pack-amc": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }

@@ -4,9 +4,13 @@
     "noEmit": true,
     "paths": {
       "@dsh-iui/core": ["../../packages/core/src/index.ts"],
+      "@dsh-iui/viz": ["../../packages/viz/src/index.ts"],
       "@dsh-iui/pack-general": ["../../packages/pack-general/src/index.tsx"],
       "@dsh-iui/pack-bi": ["../../packages/pack-bi/src/index.tsx"],
-      "@dsh-iui/pack-devops": ["../../packages/pack-devops/src/index.tsx"]
+      "@dsh-iui/pack-devops": ["../../packages/pack-devops/src/index.tsx"],
+      "@dsh-iui/pack-finance": ["../../packages/pack-finance/src/index.tsx"],
+      "@dsh-iui/pack-product": ["../../packages/pack-product/src/index.tsx"],
+      "@dsh-iui/pack-amc": ["../../packages/pack-amc/src/index.tsx"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]

@@ -10,6 +10,9 @@ export interface Scenario {
 const REGIONS = ['华东', '华南', '华北', '西南'] as const
 const CHANNELS = ['自然流量', '信息流', '老客裂变'] as const
 const MONTHS = ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12'] as const
+const AMC_REGIONS = ['广东', '浙江', '江苏', '山东'] as const
+const AMC_BUCKETS = ['M4-M6', 'M7-M12', 'M12-M24', 'M24-M36', 'M36+'] as const
+const AMC_CHANNELS = ['电催', '委外'] as const
 
 export const PLAYGROUND_DATASETS: Record<string, Array<Record<string, unknown>>> = {
   q4_orders: MONTHS.flatMap((month, mIdx) =>
@@ -26,6 +29,26 @@ export const PLAYGROUND_DATASETS: Record<string, Array<Record<string, unknown>>>
           gmv: baseGmv,
           orders,
           convRate,
+        }
+      }),
+    ),
+  ),
+  amc_retail_pool: AMC_REGIONS.flatMap((region, rIdx) =>
+    AMC_BUCKETS.flatMap((ageBucket, bIdx) =>
+      AMC_CHANNELS.map((channel, cIdx) => {
+        const count = 420 - bIdx * 48 + (3 - rIdx) * 35 + (cIdx === 0 ? 60 : -20)
+        const faceValue = Math.round(count * (3.1 - bIdx * 0.25 + rIdx * 0.18))
+        const recoveryRate = Number(Math.max(4.5, 28.5 - bIdx * 4.6 + (cIdx === 0 ? 2.4 : -1.2) - rIdx * 0.8).toFixed(1))
+        const expectedRecovery = Math.round(faceValue * (recoveryRate / 100))
+        return {
+          id: `RET-${rIdx + 1}${bIdx + 1}${cIdx + 1}`,
+          region,
+          ageBucket,
+          channel,
+          count,
+          faceValue,
+          recoveryRate,
+          expectedRecovery,
         }
       }),
     ),
@@ -654,6 +677,501 @@ draw();
       { id: "s3", title: "观测 5 分钟确认 P99 回落至 400ms 以下", detail: "关注 MetricTimeSeries 与 SLO 燃烧率恢复情况。" }
     ]}
   />
+</Stack>`,
+  },
+  {
+    id: 'amc-distressed-workbench',
+    title: 'AMC · 不良资产处置工作台',
+    badge: 'pack-amc',
+    description: '对公单户穿透 + 个贷批量 dataset("amc_retail_pool") 兼容，涵盖全部 9 个 pack-amc 原语。',
+    requiresPacks: ['general', 'amc'],
+    code: `const [retailRegion, setRetailRegion] = useState("全部")
+const allRetail = dataset("amc_retail_pool")
+const retailRows = retailRegion === "全部" ? allRetail : allRetail.filter(r => r.region === retailRegion)
+
+<Stack gap="md">
+  <IcMemoHeader
+    projectCode="AMC-2026-SH08"
+    title="华东制造对公不良债权包投决摘要"
+    category="mixed"
+    stage="ic_review"
+    unit="万元"
+    principal={12000}
+    interest={2800}
+    acquisitionPrice={4440}
+    discountRate={30}
+    irrBase={19.4}
+    irrDownside={9.2}
+    irrUpside={26.8}
+    moic={1.48}
+    dataAsOf="2026-12-20"
+    source="尽调底稿（模拟示例）"
+  />
+
+  <DebtCollateralGraph
+    title="核心债权—担保—查封穿透图谱"
+    subtitle="点击节点查看详情并触发 amc.inspect_asset 只读穿透排查"
+    unit="万元"
+    nodes={[
+      { id: "cr", label: "某地方 AMC", kind: "creditor", amount: 14800, status: "normal" },
+      { id: "db1", label: "恒达精密机电", kind: "debtor", amount: 8600, status: "insolvent", meta: "破产重整受理" },
+      { id: "db2", label: "远景商业地产", kind: "debtor", amount: 6200, status: "waiting", meta: "执行评估中" },
+      { id: "gt1", label: "实控人王某", kind: "guarantor", status: "defective", meta: "名下资产轮候" },
+      { id: "col1", label: "松江工业厂房", kind: "collateral", netValue: 5200, status: "seized", meta: "一押一封" },
+      { id: "col2", label: "苏州商业裙楼", kind: "collateral", netValue: 1950, status: "waiting", meta: "二押轮候" },
+      { id: "ct", label: "上海一中院", kind: "court", status: "normal", meta: "(2026)沪01执1042号" }
+    ]}
+    edges={[
+      { source: "cr", target: "db1", relation: "主债权", netValue: 8600 },
+      { source: "cr", target: "db2", relation: "主债权", netValue: 6200 },
+      { source: "gt1", target: "db1", guaranteeType: "连带责任保证", risk: true },
+      { source: "db1", target: "col1", seizureOrder: "一封", netValue: 5200 },
+      { source: "db2", target: "col2", seizureOrder: "轮候二封", netValue: 1950, risk: true },
+      { source: "col1", target: "ct", relation: "司法处置" }
+    ]}
+  />
+
+  <AssetPoolTranche
+    title="对公单户资产台账与 IRR 试算"
+    mode="corporate"
+    unit="万元"
+    defaultDiscountRate={30}
+    defaultHorizonMonths={24}
+    defaultCostRate={8}
+    rows={[
+      { id: "c1", debtor: "恒达精密机电", collateralType: "工业厂房一押", faceValue: 8600, appraisedValue: 9200, judicialStage: "一拍准备", expectedRecovery: 5200 },
+      { id: "c2", debtor: "远景商业地产", collateralType: "商业裙楼二押", faceValue: 6200, appraisedValue: 4800, judicialStage: "执行评估", expectedRecovery: 1950 }
+    ]}
+    dataAsOf="2026-12-20"
+  />
+
+  <FilterBar
+    filters={[
+      { key: "region", label: "个贷大区", value: retailRegion, options: ["全部", "广东", "浙江", "江苏", "山东"], onChange: (v) => setRetailRegion(v) }
+    ]}
+    onReset={() => setRetailRegion("全部")}
+  />
+
+  <AssetPoolTranche
+    title="个贷批量兼容台账（源自 dataset: amc_retail_pool，共 40 批次）"
+    mode="retail"
+    unit="万元"
+    defaultDiscountRate={12}
+    defaultHorizonMonths={18}
+    defaultCostRate={15}
+    rows={retailRows}
+    dataAsOf="2026-12-20"
+  />
+
+  <RecoveryWaterfall
+    title="司法处置清收分配瀑布（优先级顺位）"
+    subtitle="模拟变现总额扣除税费、法定优先权与抵押顺位后的受偿分布"
+    unit="万元"
+    grossProceeds={7150}
+    investmentCost={4440}
+    ordinaryClaimTotal={1200}
+    deductions={[
+      { label: "税费评估拍卖", amount: 520, category: "tax_fee" },
+      { label: "工程款优先权", amount: 450, category: "statutory", claimAmount: 450 },
+      { label: "一顺位抵押", amount: 4800, category: "senior_lien", claimAmount: 5500 },
+      { label: "二顺位抵押", amount: 900, category: "junior_lien", claimAmount: 1800 }
+    ]}
+  />
+
+  <CollateralValuationCard
+    title="核心抵押物四口径估值与瑕疵提示"
+    unit="万元"
+    items={[
+      {
+        id: "col-01",
+        name: "松江经开区工业厂房",
+        collateralType: "industrial",
+        location: "上海市松江区",
+        area: "14,200 ㎡",
+        seizureOrder: "一押一封",
+        claimAmount: 8600,
+        marketValue: 9200,
+        firstAuctionPrice: 7360,
+        secondAuctionPrice: 5888,
+        quickSalePrice: 5200,
+        priorLiens: 450,
+        defects: ["带租约至2027-06", "局部违建待核验"],
+        valuationOrg: "戴德梁行（模拟）",
+        dataAsOf: "2026-12-10"
+      },
+      {
+        id: "col-02",
+        name: "苏州工业园区商业裙楼",
+        collateralType: "commercial",
+        location: "苏州市吴中区",
+        area: "5,600 ㎡",
+        seizureOrder: "二押轮候",
+        claimAmount: 6200,
+        marketValue: 6400,
+        firstAuctionPrice: 5120,
+        secondAuctionPrice: 4096,
+        quickSalePrice: 3600,
+        priorLiens: 2400,
+        defects: ["存在前手一押 2,400 万", "空置率偏高"],
+        valuationOrg: "中估协机构（模拟）",
+        dataAsOf: "2026-12-08"
+      }
+    ]}
+    dataAsOf="2026-12-20"
+    source="第三方评估报告（模拟示例）"
+  />
+
+  <RestructuringCompare
+    title="债务重组与司法清收方案 NPV 对比"
+    unit="万元"
+    totalFaceValue={14800}
+    defaultDiscountRate={8}
+    scenarios={[
+      { id: "s1", name: "现金折价和解", strategy: "一次性打折清偿", upfrontCash: 4800, netRecovery: 5200, horizonMonths: 6, certainty: "high", keyTerms: ["6个月内结案", "免除全部罚息"] },
+      { id: "s2", name: "展期+部分以物抵债", strategy: "保留厂房经营现金流", upfrontCash: 1500, netRecovery: 6400, horizonMonths: 24, certainty: "medium", keyTerms: ["首付1500万", "剩余分期兑付"] },
+      { id: "s3", name: "全流程司法拍卖", strategy: "一拍二拍变卖退出", upfrontCash: 0, netRecovery: 5900, horizonMonths: 30, certainty: "low", keyTerms: ["周期不确定", "税费损耗偏高"] }
+    ]}
+  />
+
+  <JudicialTimeline
+    title="恒达机电执行案件司法进度与时效预警"
+    caseNo="(2026)沪01执1042号"
+    court="上海一中院"
+    currentStage="司法评估"
+    totalElapsedDays={265}
+    statuteDaysLeft={42}
+    seizureRenewalDaysLeft={19}
+    deadlines={[
+      { label: "松江厂房续封截止", date: "2027-01-13", daysLeft: 19, kind: "seizure" },
+      { label: "保证期间主张截止", date: "2027-02-05", daysLeft: 42, kind: "guarantee" }
+    ]}
+    stages={[
+      { id: "j1", label: "立案执行", status: "completed", actualDate: "2026-04-02", elapsedDays: 14, owner: "法务A" },
+      { id: "j2", label: "财产保全查封", status: "completed", actualDate: "2026-04-28", elapsedDays: 26, owner: "法务A" },
+      { id: "j3", label: "司法评估", status: "delayed", plannedDate: "2026-10-15", overdueDays: 66, owner: "保全部B", note: "承租人提出腾退异议" },
+      { id: "j4", label: "一拍公告", status: "pending", plannedDate: "2027-02-20", owner: "保全部B" },
+      { id: "j5", label: "案款分配结案", status: "pending", plannedDate: "2027-06-30", owner: "财务C" }
+    ]}
+  />
+
+  <RecoveryCashflowMatrix
+    title="清收回现计划 vs 实际偏差矩阵"
+    unit="万元"
+    periods={["2026Q1", "2026Q2", "2026Q3", "2026Q4"]}
+    defaultMode="variance"
+    rows={[
+      { id: "m1", label: "对公协议和解", channel: "和解", planned: [420, 680, 750, 900], actual: [450, 620, 810, 860] },
+      { id: "m2", label: "法拍变现回款", channel: "法诉", planned: [120, 350, 600, 820], actual: [90, 280, 540, 790] },
+      { id: "m3", label: "个贷电催批次", channel: "电催", planned: [180, 210, 190, 160], actual: [195, 202, 185, 175] },
+      { id: "m4", label: "个贷委外清收", channel: "委外", planned: [110, 130, 120, 100], actual: [95, 118, 122, 92] }
+    ]}
+    channels={[
+      { channel: "和解", planned: 2750, actual: 2740, sharePct: 43 },
+      { channel: "法诉", planned: 1890, actual: 1700, sharePct: 27 },
+      { channel: "电催", planned: 740, actual: 757, sharePct: 12 },
+      { channel: "委外", planned: 460, actual: 427, sharePct: 7 }
+    ]}
+  />
+
+  <RiskAlertMatrix
+    title="投后与法律风险预警矩阵"
+    unit="万元"
+    projectCode="AMC-2026-SH08"
+    defaultSeverity="ALL"
+    items={[
+      { id: "rk1", title: "松江厂房首封 19 日后到期需紧急续封", severity: "critical", category: "查封续封", exposure: 5200, daysLeft: 19, dueDate: "2027-01-13", owner: "法务A", mitigation: "本周提交续封申请书", status: "open" },
+      { id: "rk2", title: "实控人保证期间临近届满", severity: "high", category: "保证脱保", exposure: 2800, daysLeft: 42, dueDate: "2027-02-05", owner: "法务A", mitigation: "邮寄书面催收函留证", status: "mitigating" },
+      { id: "rk3", title: "苏州商业裙楼空置率上升影响二拍折价", severity: "medium", category: "抵押物贬值", exposure: 1950, daysLeft: 90, owner: "资管B", mitigation: "申请重估并评估招商方案", status: "open" }
+    ]}
+  />
+</Stack>`,
+  },
+  {
+    id: 'finance-valuation-desk',
+    title: 'Finance · 金融投研与估值工作台',
+    badge: 'pack-finance',
+    description: '涵盖全部 9 个 pack-finance 原语：K 线、估值分位带、DCF 敏感性、财务三表、现金流 IRR/NPV、组合配置、有效前沿、宏观日历与合规声明。',
+    requiresPacks: ['general', 'finance'],
+    code: `<Stack gap="md">
+  <CandlestickChart
+    symbol="600519.SH"
+    title="模拟蓝筹标的日 K 线与成交量"
+    currency="CNY"
+    colorScheme="cn"
+    mas={[5, 10]}
+    showVolume
+    annotations={[{ date: "12-12", label: "回购公告", tone: "positive" }]}
+    data={[
+      { date: "12-01", open: 1480, high: 1502, low: 1472, close: 1495, volume: 32000 },
+      { date: "12-02", open: 1495, high: 1510, low: 1488, close: 1490, volume: 28400 },
+      { date: "12-03", open: 1492, high: 1504, low: 1475, close: 1481, volume: 29500 },
+      { date: "12-04", open: 1480, high: 1498, low: 1468, close: 1492, volume: 31100 },
+      { date: "12-05", open: 1493, high: 1525, low: 1490, close: 1518, volume: 41800 },
+      { date: "12-08", open: 1516, high: 1532, low: 1508, close: 1526, volume: 36900 },
+      { date: "12-09", open: 1528, high: 1540, low: 1515, close: 1519, volume: 33200 },
+      { date: "12-10", open: 1518, high: 1529, low: 1502, close: 1508, volume: 29800 },
+      { date: "12-11", open: 1509, high: 1522, low: 1499, close: 1517, volume: 27600 },
+      { date: "12-12", open: 1520, high: 1558, low: 1518, close: 1550, volume: 52400 },
+      { date: "12-15", open: 1552, high: 1564, low: 1538, close: 1546, volume: 38200 },
+      { date: "12-16", open: 1545, high: 1570, low: 1541, close: 1565, volume: 44100 }
+    ]}
+    dataAsOf="2026-12-24"
+    source="模拟示例"
+  />
+
+  <Grid columns={2} gap="md">
+    <ValuationBand
+      title="近 5 年 PE_TTM 估值分位带"
+      metric="PE_TTM"
+      currentValue={21.4}
+      percentile={28}
+      bands={{ p10: 18.2, p30: 21.8, p50: 25.4, p70: 29.6, p90: 34.5 }}
+      history={[
+        { date: "2022Q1", value: 33.2 },
+        { date: "2022Q4", value: 26.8 },
+        { date: "2023Q3", value: 24.1 },
+        { date: "2024Q2", value: 20.5 },
+        { date: "2025Q1", value: 23.0 },
+        { date: "2026Q1", value: 19.6 },
+        { date: "2026Q4", value: 21.4 }
+      ]}
+      dataAsOf="2026-12-24"
+      source="模拟示例"
+    />
+
+    <SensitivityMatrix
+      title="DCF 每股内在价值敏感性"
+      rowAxis={{ label: "WACC", unit: "%", values: [7.5, 8.5, 9.5] }}
+      colAxis={{ label: "永续增长 g", unit: "%", values: [2.0, 2.5, 3.0] }}
+      currentPrice={142}
+      baseline={{ rowIndex: 1, colIndex: 1 }}
+      format="price"
+      decimals={1}
+      currency="CNY"
+      values={[
+        [168.4, 181.2, 196.8],
+        [140.5, 149.2, 159.4],
+        [119.8, 125.9, 132.8]
+      ]}
+      dataAsOf="2026-12-24"
+      source="模拟示例"
+    />
+  </Grid>
+
+  <FinancialStatement
+    title="合并利润表摘要（模拟财报）"
+    statementType="income"
+    unit="亿元"
+    currency="CNY"
+    periods={["2024A", "2025A", "2026E"]}
+    revenueRowId="rev"
+    defaultMode="absolute"
+    negativeStyle="paren"
+    rows={[
+      { id: "rev", label: "营业总收入", level: 0, style: "subtotal", values: [1480, 1690, 1895], yoy: [15.2, 14.2, 12.1] },
+      { id: "cogs", label: "营业成本", level: 1, style: "normal", values: [-215, -242, -268], yoy: [11.0, 12.6, 10.7] },
+      { id: "gp", label: "毛利", level: 0, style: "subtotal", values: [1265, 1448, 1627], yoy: [15.9, 14.5, 12.4] },
+      { id: "sga", label: "销售与管理费用", level: 1, style: "normal", values: [-188, -205, -220], yoy: [8.4, 9.0, 7.3] },
+      { id: "ni", label: "归母净利润", level: 0, style: "total", values: [745, 862, 978], yoy: [16.5, 15.7, 13.5] }
+    ]}
+    dataAsOf="2026-12-24"
+    source="模拟示例"
+  />
+
+  <CashflowSchedule
+    title="未来 5 年自由现金流折现模型 (百万元)"
+    currency="CNY"
+    discountRate={8.5}
+    initialOutflow={1200}
+    viewMode="both"
+    periods={[
+      { label: "Y1", inflow: 290, outflow: 0 },
+      { label: "Y2", inflow: 340, outflow: 0 },
+      { label: "Y3", inflow: 410, outflow: 0 },
+      { label: "Y4", inflow: 480, outflow: 0 },
+      { label: "Y5", inflow: 560, outflow: 0 }
+    ]}
+    dataAsOf="2026-12-24"
+    source="模拟示例"
+  />
+
+  <Grid columns={2} gap="md">
+    <PortfolioAllocator
+      title="核心-卫星资产配置调仓器"
+      totalAmount={500000}
+      currency="CNY"
+      riskFreeRate={2.0}
+      avgCorrelation={0.2}
+      assets={[
+        { id: "eq_cn", name: "A股宽基 ETF", currentWeight: 45, targetWeight: 40, expectedReturn: 9.5, volatility: 18.0 },
+        { id: "bond", name: "利率债指数", currentWeight: 35, targetWeight: 40, expectedReturn: 3.2, volatility: 3.5 },
+        { id: "gold", name: "黄金 ETF", currentWeight: 12, targetWeight: 12, expectedReturn: 5.0, volatility: 12.0 },
+        { id: "cash", name: "货币基金", currentWeight: 8, targetWeight: 8, expectedReturn: 2.0, volatility: 0.5 }
+      ]}
+      dataAsOf="2026-12-24"
+      source="模拟示例"
+    />
+
+    <RiskReturnPlot
+      title="大类资产收益-波动率与有效前沿"
+      riskFreeRate={2.0}
+      points={[
+        { id: "CSI300", label: "沪深300", volatility: 18.2, returnRate: 9.4, size: 140, group: "权益" },
+        { id: "BOND10Y", label: "10Y 国债", volatility: 3.6, returnRate: 3.2, size: 110, group: "固收" },
+        { id: "GOLD", label: "黄金", volatility: 12.4, returnRate: 5.2, size: 90, group: "商品" },
+        { id: "CORE_PORT", label: "当前组合", volatility: 9.8, returnRate: 6.8, size: 160, group: "组合", highlight: true }
+      ]}
+      frontier={[
+        { volatility: 3.5, returnRate: 3.1 },
+        { volatility: 6.5, returnRate: 5.4 },
+        { volatility: 10.0, returnRate: 7.3 },
+        { volatility: 14.5, returnRate: 8.8 },
+        { volatility: 18.5, returnRate: 9.5 }
+      ]}
+      dataAsOf="2026-12-24"
+      source="模拟示例"
+    />
+  </Grid>
+
+  <MacroCalendar
+    title="近期宏观与财报事件日历"
+    timezone="Asia/Shanghai"
+    defaultImportance="all"
+    events={[
+      { id: "e1", date: "2026-12-26", time: "09:30", region: "CN", category: "macro", title: "中国官方制造业 PMI", importance: "high", previous: "50.1", consensus: "50.4", actual: "50.6", surprise: "beat" },
+      { id: "e2", date: "2026-12-28", time: "21:30", region: "US", category: "macro", title: "美国核心 PCE 物价同比", importance: "high", previous: "2.8%", consensus: "2.7%", actual: "2.8%", surprise: "miss" },
+      { id: "e3", date: "2026-12-30", time: "16:00", region: "CN", category: "earnings", title: "重点消费龙头业绩预告", importance: "medium", previous: "+12%", consensus: "+14%" }
+    ]}
+    dataAsOf="2026-12-24"
+    source="模拟示例"
+  />
+
+  <ComplianceDisclaimer
+    modelName="DCF-Core-2026Q4"
+    dataAsOf="2026-12-24"
+    source="模拟示例"
+    delayed={false}
+  />
+</Stack>`,
+  },
+  {
+    id: 'product-planning-hub',
+    title: 'Product · 产品规划与发布评审',
+    badge: 'pack-product',
+    description: '涵盖全部 8 个 pack-product 原语：OKR 树、甘特图、RICE 优先级四象限、加权决策矩阵、WIP 看板、用户旅程、发布门禁与 RACI。',
+    requiresPacks: ['general', 'product'],
+    code: `<Stack gap="md">
+  <OkrTree
+    title="2026 Q4 平台增长与稳定 OKR"
+    cycle="2026 Q4"
+    nodes={[
+      {
+        id: "o1",
+        type: "objective",
+        title: "提升企业客户自助开通率与交付效率",
+        owner: "Maya",
+        progress: 68,
+        confidence: "medium",
+        children: [
+          { id: "kr1", type: "kr", title: "SSO 自助配置完成率达到 85%", owner: "Leo", progress: 82, weight: 50, confidence: "high", current: "70%", target: "85%" },
+          { id: "kr2", type: "kr", title: "首次报表创建耗时降至 5 分钟以内", owner: "Lin", progress: 54, weight: 50, confidence: "medium", current: "7.8m", target: "5.0m" }
+        ]
+      }
+    ]}
+  />
+
+  <GanttChart
+    title="v2.4 发布关键路径甘特图"
+    today="2026-10-18"
+    scale="month"
+    tasks={[
+      { id: "prd", label: "PRD 评审冻结", group: "规划", owner: "Maya", start: "2026-10-01", end: "2026-10-10", progress: 100, status: "done" },
+      { id: "sso", label: "SSO 企业单点登录", group: "研发", owner: "Leo", start: "2026-10-10", end: "2026-11-05", progress: 60, dependsOn: ["prd"], status: "active" },
+      { id: "audit", label: "安全审计与压测", group: "质量", owner: "Chen", start: "2026-11-02", end: "2026-11-16", progress: 15, dependsOn: ["sso"], status: "at_risk" },
+      { id: "ga", label: "v2.4 正式 GA", group: "发布", start: "2026-11-22", end: "2026-11-22", milestone: true, dependsOn: ["audit"] }
+    ]}
+  />
+
+  <PriorityMatrix
+    title="Backlog RICE 优先级四象限"
+    xAxis={{ label: "投入人周", min: 0, max: 10 }}
+    yAxis={{ label: "业务价值", min: 0, max: 10 }}
+    quadrantLabels={["高价值速赢", "战略重点", "观察区", "暂缓"]}
+    items={[
+      { id: "i1", label: "SSO 自助配置", x: 3, y: 9, size: 130, horizon: "now", tag: "企业", reach: 850, impact: 3, confidence: 90, effort: 2 },
+      { id: "i2", label: "自定义透视模板", x: 7, y: 8, size: 110, horizon: "next", tag: "BI", reach: 520, impact: 2, confidence: 80, effort: 5 },
+      { id: "i3", label: "审计日志导出", x: 2.5, y: 6.5, size: 80, horizon: "now", tag: "合规", reach: 300, impact: 2, confidence: 95, effort: 1.5 },
+      { id: "i4", label: "主题市场", x: 8, y: 3.5, size: 70, horizon: "later", tag: "体验", reach: 200, impact: 1, confidence: 60, effort: 6 }
+    ]}
+  />
+
+  <DecisionMatrix
+    title="全文检索引擎选型（可拖动权重）"
+    maxScore={10}
+    showWeights
+    criteria={[
+      { id: "cost", label: "运维成本", weight: 35, description: "人力与云资源开销" },
+      { id: "perf", label: "检索性能", weight: 40, description: "P99 查询延迟" },
+      { id: "eco", label: "生态成熟度", weight: 25, description: "插件与中文分词" }
+    ]}
+    options={[
+      { id: "es", label: "Elasticsearch", scores: { cost: 5, perf: 9, eco: 9 }, note: "能力最全但内存开销高" },
+      { id: "meili", label: "Meilisearch", scores: { cost: 8.5, perf: 7.5, eco: 6.5 }, note: "轻量易部署" },
+      { id: "pg", label: "PG + pg_trgm", scores: { cost: 9, perf: 6, eco: 7 }, note: "零新增组件" }
+    ]}
+  />
+
+  <KanbanBoard
+    title="Sprint 18 迭代看板（含 WIP 限制）"
+    columns={[
+      { id: "todo", label: "待处理" },
+      { id: "doing", label: "进行中", wipLimit: 2 },
+      { id: "review", label: "待评审", wipLimit: 2 },
+      { id: "done", label: "已完成" }
+    ]}
+    cards={[
+      { id: "k1", title: "OAuth 回调容错", columnId: "doing", priority: "p0", assignee: "Leo", tags: ["auth"], estimate: "2d" },
+      { id: "k2", title: "权限变更审计事件", columnId: "doing", priority: "p1", assignee: "Lin", tags: ["security"], estimate: "3d" },
+      { id: "k3", title: "SSO 管理员引导页", columnId: "review", priority: "p1", assignee: "Maya", tags: ["ux"], estimate: "1.5d" },
+      { id: "k4", title: "API 限流策略文档", columnId: "todo", priority: "p2", assignee: "Chen", tags: ["docs"], estimate: "1d" },
+      { id: "k5", title: "租户隔离单测补齐", columnId: "done", priority: "p0", assignee: "Leo", tags: ["qa"], estimate: "2d" }
+    ]}
+  />
+
+  <UserJourneyMap
+    title="企业管理员首次接入旅程图"
+    persona="SaaS IT 管理员"
+    stages={[
+      { id: "st1", label: "注册开通", actions: ["填写企业邮箱", "创建工作空间"], sentiment: 1, metrics: "完成率 92%" },
+      { id: "st2", label: "配置 SSO", actions: ["导入 IdP Metadata", "测试回调 URL"], sentiment: -1.5, painPoints: ["报错信息晦涩"], opportunities: ["增加一键元数据检测"] },
+      { id: "st3", label: "邀请团队", actions: ["批量导入成员", "分配角色"], sentiment: 0.5, painPoints: ["角色模板不足"], opportunities: ["提供部门预设权限组"] },
+      { id: "st4", label: "首日验收", actions: ["查看审计面板", "导出配置清单"], sentiment: 1.5, metrics: "留存率 78%" }
+    ]}
+  />
+
+  <Grid columns={2} gap="md">
+    <ReleaseReadiness
+      release="v2.4.0"
+      targetDate="2026-11-22"
+      gates={[
+        { id: "g1", area: "QA", item: "核心回归用例 100% 通过", status: "passed", owner: "Lin", evidence: "CI #8841 绿灯" },
+        { id: "g2", area: "Security", item: "SSO 渗透测试问题清零", status: "blocked", blocker: true, owner: "Chen", evidence: "1 个高危待复测" },
+        { id: "g3", area: "Ops", item: "回滚脚本演练验证", status: "passed", owner: "Wei" },
+        { id: "g4", area: "Docs", item: "客户迁移指南定稿", status: "pending", owner: "Maya" }
+      ]}
+    />
+
+    <RaciMatrix
+      title="v2.4 上线跨团队 RACI 权责矩阵"
+      roles={["PM", "后端", "安全", "运维"]}
+      deliverables={[
+        { label: "需求范围与上线窗口", assignments: { PM: "A", "后端": "C", "安全": "I", "运维": "C" } },
+        { label: "SSO 接口与联调", assignments: { PM: "I", "后端": "A", "安全": "C", "运维": "I" } },
+        { label: "安全基线审计", assignments: { PM: "I", "后端": "R", "安全": "A", "运维": "C" } },
+        { label: "灰度发布与值班保障", assignments: { PM: "I", "后端": "C", "安全": "I", "运维": "A" } }
+      ]}
+    />
+  </Grid>
 </Stack>`,
   },
   {

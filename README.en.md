@@ -4,11 +4,11 @@
 
 **Streaming, safe, and pluggable Generative UI for DeepSeek Harness (`dsh` 0.3.0+)**
 
-Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · General + BI + DevOps packs (54 components) · Native live plugin settings
+Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · 6 domain packs (80 components) · Shared `@dsh-iui/viz` kernel · Native live plugin settings
 
 [简体中文](./README.md) · **English**
 
-[Live Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [Features](#-features) · [Architecture](#-how-it-works) · [Components](#-built-in-54-components) · [Quick Start](#-quick-start) · [Settings](#%EF%B8%8F-plugin-settings) · [Extend Packs](#-extending-with-custom-packs) · [Vertical Roadmap](./docs/vertical-packs-roadmap.md)
+[Live Playground](https://noname4me.github.io/dsh-intelligent-ui/) · [Features](#-features) · [Architecture](#-how-it-works) · [Components](#-built-in-80-components) · [Quick Start](#-quick-start) · [Settings](#%EF%B8%8F-plugin-settings) · [Extend Packs](#-extending-with-custom-packs) · [Vertical Roadmap](./docs/vertical-packs-roadmap.md)
 
 <br />
 
@@ -40,7 +40,7 @@ Zero-`eval` AST sandbox · Fault-tolerant streaming with state retention · Gene
   - **Copy**: exports live readable Markdown reflecting current state (not raw JSX)
   - **Fullscreen**: true `createPortal` fullscreen view (`Esc` to exit)
   - **Source**: hidden by default; enabled only via the plugin's debug switch
-- **Native `dsh` Plugin Integration**: Provides an instant-save live settings panel via `plugins.bundle.config` and bridges `bi.drilldown`, `devops.*` diagnostics/approval-gated runbook requests, and `dsh.followup` actions directly back into the active conversation session.
+- **Native `dsh` Plugin Integration**: Provides an instant-save live settings panel via `plugins.bundle.config` and bridges `bi.drilldown`, `devops.*`, `finance.*`, `product.*`, `amc.*`, and `dsh.followup` actions directly back into the active conversation session (mutating actions are approval-gated by default).
 - **Zero-API-Key Live Playground**: Deployed on [GitHub Pages](https://noname4me.github.io/dsh-intelligent-ui/) with a streaming playback simulator, live pack toggles, dynamic System Prompt preview, and AST inspector.
 
 ---
@@ -59,7 +59,7 @@ flowchart LR
 
 ---
 
-## 📦 Built-in 54 Components
+## 📦 Built-in 80 Components
 
 ### `@dsh-iui/pack-general` (31 General Primitives)
 
@@ -102,7 +102,48 @@ flowchart LR
 | `MetricTimeSeries` | Pure SVG ops time-series with alert threshold lines, deploy annotations, legend toggles & hover crosshair |
 | `Runbook` | Incident runbook with severity badge, step progress, copyable commands & **approval-gated `devops.run_step`** |
 
-See **[`docs/vertical-packs-roadmap.md`](./docs/vertical-packs-roadmap.md)** (Chinese) for the architectural blueprint covering Finance, AMC, Product, Growth, Sales, STEM, Legal, and Supply Chain packs.
+### `@dsh-iui/pack-finance` (9 Finance & Valuation Primitives)
+
+| Component | Capabilities |
+| :--- | :--- |
+| `CandlestickChart` | OHLCV candlestick chart with volume sub-chart, MA toggles, `BrushRange` zoom, `cn`/`intl` colors & crosshair |
+| `SensitivityMatrix` | 2D DCF/valuation sensitivity heatmap with `currentPrice` safety-margin diverging colors & diff toggle |
+| `FinancialStatement` | Hierarchical income/balance/cashflow statement with Absolute / Common-size / YoY switching |
+| `PortfolioAllocator` | Auto-normalizing weight sliders with per-asset lock, live Sharpe ratio & approval-gated `finance.draft_rebalance_order` |
+| `ValuationBand` | PE/PB/PS historical percentile bands (P10–P90) with current percentile badge & tooltip |
+| `CashflowSchedule` | Discounted cashflow schedule with interactive discount-rate slider computing live NPV, IRR & payback |
+| `RiskReturnPlot` | Risk-return scatter & efficient frontier with collision-avoided labels & `finance.drilldown_ticker` |
+| `MacroCalendar` | Macro & earnings event calendar with importance filter and beat/miss semantic coloring |
+| `ComplianceDisclaimer` | Editorial Calm compliance footer with `dataAsOf`/`source` and approval-gated `finance.save_model_snapshot` |
+
+### `@dsh-iui/pack-product` (8 Product & Delivery Primitives)
+
+| Component | Capabilities |
+| :--- | :--- |
+| `GanttChart` | Roadmap Gantt with dependencies, milestones & today marker; approval-gated `product.sync_roadmap` |
+| `DecisionMatrix` | Auto-normalized weighted option matrix with criterion sliders & `product.export_prd_section` |
+| `PriorityMatrix` | RICE / value-vs-effort 4-quadrant scatter with horizon filter & approval-gated `product.create_issue` |
+| `KanbanBoard` | WIP-enforced Sprint Kanban board with approval-gated `product.update_status` |
+| `OkrTree` | Hierarchical O→KR alignment tree with confidence filter & weighted progress bars |
+| `UserJourneyMap` | Stage swimlanes with smooth SVG sentiment curve, pain points & opportunity issue drafting |
+| `ReleaseReadiness` | Go/No-Go release gate review grouped by QA/Security/Ops/Docs with blocker counts |
+| `RaciMatrix` | Cross-team RACI matrix with single-Accountable (`A`) row validation |
+
+### `@dsh-iui/pack-amc` (9 AMC Distressed Assets Primitives)
+
+| Component | Capabilities |
+| :--- | :--- |
+| `IcMemoHeader` | IC/DD summary header with debt total, acquisition price/discount, base/down/up IRR, MOIC & approval-gated `amc.export_ic_memo` |
+| `DebtCollateralGraph` | Layered creditor–debtor–guarantor–collateral–court penetration graph with `amc.inspect_asset` |
+| `AssetPoolTranche` | Dual-mode corporate/retail pool ledger (`dataset()` compatible) with live discount/horizon/cost IRR sliders |
+| `RecoveryWaterfall` | Priority-of-payment judicial waterfall (tax/fee → statutory → liens → ordinary) & payout badges |
+| `JudicialTimeline` | Enforcement milestones with statute-of-limitations & seizure-renewal countdowns and `amc.escalate_risk` |
+| `RestructuringCompare` | Debt restructuring option NPV comparison with live discount-rate slider & optimal highlight |
+| `CollateralValuationCard` | 4-basis collateral valuation card (appraisal / 1st / 2nd / quick sale), defect tags & `amc.request_valuation_update` |
+| `RecoveryCashflowMatrix` | Forecast vs actual recovery variance matrix with channel breakdown for corporate & retail reviews |
+| `RiskAlertMatrix` | Post-investment/legal risk alert matrix (Critical/High/Medium filter) with approval-gated `amc.escalate_risk` |
+
+See **[`docs/vertical-packs-roadmap.md`](./docs/vertical-packs-roadmap.md)** (Chinese) for the architectural blueprint covering Growth, Sales, STEM, Legal, and Supply Chain packs.
 
 ---
 
@@ -114,6 +155,9 @@ Open **[https://noname4me.github.io/dsh-intelligent-ui/](https://noname4me.githu
 - **BI Quarterly Revenue & Retention Dashboard**: click bars to cross-filter `KpiGrid`, `WaterfallChart`, `Heatmap`, `DataTable`, and `SqlBlock`
 - **BI Deep Attribution & Pivot Dashboard**: explore `InsightCard`, `MetricTree`, dual-axis `combo` / quadrant `scatter`, `BulletChart`, `PivotTable`, `CohortTable`, and `SankeyChart`
 - **DevTools & Ops Incident War Room**: live `SloCard`, `MetricTimeSeries`, `ServiceTopology`, `TraceWaterfall`, `ApiInspector`, `LogViewer`, `FileTree`, `SchemaErd`, and approval-gated `Runbook`
+- **AMC Distressed Assets Workbench**: corporate single-name penetration + retail batch `dataset("amc_retail_pool")` compatibility across all 9 `pack-amc` primitives
+- **Finance Valuation Desk**: candlestick chart, DCF sensitivity matrix, financial statement, portfolio allocator, efficient frontier, and compliance disclaimer
+- **Product Planning Hub**: OKR tree, Gantt roadmap, RICE priority matrix, weighted decision matrix, WIP Kanban, user journey, release readiness, and RACI matrix
 - **Interactive Mortgage Calculator**: drag sliders to recalculate live without losing state while streaming
 - **Learning & Comparison Demos**: `Quiz`, `Timeline`, `Steps`, `Compare`, `Tabs`
 - **Isolated `SandboxHtml` Physics Demo**: live Canvas animation inside a network-less, non-same-origin iframe
@@ -126,7 +170,7 @@ Open **[https://noname4me.github.io/dsh-intelligent-ui/](https://noname4me.githu
 All internal `@dsh-iui/*` packages and `zod` are bundled with zero `workspace:*` residue. Grab the latest release from [Releases](https://github.com/NoName4Me/dsh-intelligent-ui/releases):
 
 ```bash
-dsh plugin --profile web add https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/v0.1.0/jonge-dsh-intelligent-ui-0.1.0.tgz
+dsh plugin --profile web add https://github.com/NoName4Me/dsh-intelligent-ui/releases/download/v0.2.0/jonge-dsh-intelligent-ui-0.2.0.tgz
 ```
 
 **Option B: Local One-Command Dev Setup (Contributors)**
@@ -170,6 +214,9 @@ Navigate to **Plugins → `@jonge/dsh-intelligent-ui` → 智能 UI 配置** in 
 | `packs.general` | `true` | General conversation pack (31 primitives) |
 | `packs.bi` | `true` | BI analytics pack (14 primitives; 0 prompt tokens when disabled) |
 | `packs.devops` | `true` | DevTools & Ops pack (9 primitives; 0 prompt tokens when disabled) |
+| `packs.finance` | `true` | Finance & Valuation pack (9 primitives; 0 prompt tokens when disabled) |
+| `packs.product` | `true` | Product & Delivery pack (8 primitives; 0 prompt tokens when disabled) |
+| `packs.amc` | `true` | AMC Distressed Assets pack (9 primitives; 0 prompt tokens when disabled) |
 | `showSourceToggle` | `false` | Show the `Source` debug button in the hover toolbar (decoupled from global developer view) |
 
 > **Host Dataset Bridge (`dataset("<id>")`)**: The Host exposes `ctx.intelligentUi.publishDataset(sessionId, input)`, the `intelligent_ui_publish_dataset` tool, and the authenticated read-only endpoint `GET /api/intelligent-ui/datasets`. Generated `dsh-ui` blocks reference `dataset("q4_orders")` without inlining huge JSON arrays; the Client lazily hydrates rows with session isolation, 10k-row / 5MB limits, shallow-frozen read-only views, and LRU/TTL eviction.
@@ -207,9 +254,13 @@ export const devopsPack = definePack({
 .
 ├── packages/
 │   ├── core/          # @dsh-iui/core — Catalog, prompt compiler, streaming parser, zero-eval AST evaluator, renderer & styles
+│   ├── viz/           # @dsh-iui/viz — Zero-dep SVG chart & financial math kernel (scales, format, NPV/IRR, ChartFrame, BrushRange, layout)
 │   ├── pack-general/  # @dsh-iui/pack-general — 31 general conversation primitives & SandboxHtml
 │   ├── pack-bi/       # @dsh-iui/pack-bi — 14 BI analytics primitives, styles, drilldown & CSV export
 │   ├── pack-devops/   # @dsh-iui/pack-devops — 9 DevTools & Ops primitives, styles & approval-gated Runbook
+│   ├── pack-finance/  # @dsh-iui/pack-finance — 9 Finance & Valuation primitives
+│   ├── pack-product/  # @dsh-iui/pack-product — 8 Product & Delivery primitives
+│   ├── pack-amc/      # @dsh-iui/pack-amc — 9 AMC Distressed Assets primitives
 │   └── dsh-plugin/    # @jonge/dsh-intelligent-ui — DeepSeek Harness Host + Browser Client Cordis plugin
 ├── apps/
 │   └── playground/    # Static interactive workbench (deployed to GitHub Pages)

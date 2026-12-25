@@ -4,6 +4,9 @@ import { extractReadableMarkdown, IntelligentUiRenderer, PackRegistry, parseInte
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
 import { devopsPack } from '@dsh-iui/pack-devops'
+import { financePack } from '@dsh-iui/pack-finance'
+import { productPack } from '@dsh-iui/pack-product'
+import { amcPack } from '@dsh-iui/pack-amc'
 import { PLAYGROUND_DATASETS, SCENARIOS } from '../../../../apps/playground/src/scenarios.js'
 import { IntelligentUiFence } from './FenceRenderer.js'
 
@@ -162,13 +165,57 @@ describe('Plan B — Readable Markdown Copy, True Fullscreen, Conditional Reset,
     expect(await screen.findByText('2')).toBeInTheDocument()
   })
 
-  it('renders all key Playground scenarios (dataset bridge, BI deep analytics & DevOps war room) without errors', () => {
+  it('shows fallback toasts for finance, product, and amc actions', async () => {
+    const registry = new PackRegistry()
+    registry.registerPack(financePack, true)
+    registry.registerPack(productPack, true)
+    registry.registerPack(amcPack, true)
+
+    const { unmount } = render(
+      <IntelligentUiFence
+        lang="dsh-ui"
+        code={`<ComplianceDisclaimer modelName="DCF-Base" dataAsOf="2026-12-24" source="模拟示例" />`}
+        streaming={false}
+        registry={registry}
+        enabled={true}
+        showSourceToggle={false}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /保存模型快照/ }))
+    expect(await screen.findByText('等待审批保存快照：DCF-Base（未自动执行）')).toBeInTheDocument()
+    unmount()
+
+    render(
+      <IntelligentUiFence
+        lang="dsh-ui"
+        code={`<IcMemoHeader projectCode="AMC-01" title="华东不良包" principal={1000} />`}
+        streaming={false}
+        registry={registry}
+        enabled={true}
+        showSourceToggle={false}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /导出投决底稿/ }))
+    expect(await screen.findByText('等待审批导出投决备忘录：华东不良包（未自动执行）')).toBeInTheDocument()
+  })
+
+  it('renders all key Playground scenarios (BI, DevOps, AMC, Finance & Product) without errors', () => {
     const registry = new PackRegistry()
     registry.registerPack(generalPack, true)
     registry.registerPack(biPack, true)
     registry.registerPack(devopsPack, true)
+    registry.registerPack(financePack, true)
+    registry.registerPack(productPack, true)
+    registry.registerPack(amcPack, true)
 
-    for (const id of ['bi-dataset-bridge', 'bi-deep-analytics', 'devops-war-room']) {
+    for (const id of [
+      'bi-dataset-bridge',
+      'bi-deep-analytics',
+      'devops-war-room',
+      'amc-distressed-workbench',
+      'finance-valuation-desk',
+      'product-planning-hub',
+    ]) {
       const scenario = SCENARIOS.find((s) => s.id === id)
       expect(scenario).toBeDefined()
       const parsed = parseIntelligentUi(scenario!.code)

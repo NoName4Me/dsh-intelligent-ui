@@ -6,8 +6,13 @@ on:
     paths:
       - 'apps/playground/**'
       - 'packages/core/**'
+      - 'packages/viz/**'
       - 'packages/pack-general/**'
       - 'packages/pack-bi/**'
+      - 'packages/pack-devops/**'
+      - 'packages/pack-finance/**'
+      - 'packages/pack-product/**'
+      - 'packages/pack-amc/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/pages.yml'

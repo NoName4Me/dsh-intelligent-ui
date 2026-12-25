@@ -47,25 +47,29 @@ function createMockForm(initial: ConfigFormSnapshotLike<IntelligentUiConfigSnaps
 }
 
 describe('PluginSettings (`plugins.bundle.config`)', () => {
-  it('renders all 6 switches with expected default states', () => {
+  it('renders all 9 switches with expected default states', () => {
     const form = createMockForm({
       status: 'ready',
       writable: true,
       value: {
         enabled: true,
         promptMode: 'progressive',
-        packs: { general: true, bi: true, devops: true },
+        packs: { general: true, bi: true, devops: true, finance: true, product: true, amc: true },
         showSourceToggle: false,
       },
     })
 
     render(<PluginSettings form={form} />)
 
+    expect(screen.getAllByRole('switch')).toHaveLength(9)
     expect(screen.getByRole('switch', { name: '启用智能 UI' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: '渐进式按需披露 (Progressive)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: '通用对话组件包 (general)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: 'BI 数据分析组件包 (bi)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: 'DevTools & Ops 研发运维组件包 (devops)' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: '金融投研与估值组件包 (finance)' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: '产品规划与交付组件包 (product)' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'AMC 不良资产处置组件包 (amc)' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('switch', { name: '显示「源码」调试按钮' })).toHaveAttribute('aria-checked', 'false')
   })
 
@@ -76,7 +80,7 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
       value: {
         enabled: true,
         promptMode: 'progressive',
-        packs: { general: true, bi: true, devops: true },
+        packs: { general: true, bi: true, devops: true, finance: true, product: true, amc: true },
         showSourceToggle: false,
       },
     })
@@ -97,14 +101,14 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
     expect(screen.getByRole('switch', { name: '显示「源码」调试按钮' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  it('calls form.mutate when toggling nested packs.bi and packs.devops', async () => {
+  it('calls form.mutate when toggling nested packs.bi, packs.devops, packs.finance, packs.product, and packs.amc', async () => {
     const form = createMockForm({
       status: 'ready',
       writable: true,
       value: {
         enabled: true,
         promptMode: 'progressive',
-        packs: { general: true, bi: true, devops: true },
+        packs: { general: true, bi: true, devops: true, finance: true, product: true, amc: true },
         showSourceToggle: false,
       },
     })
@@ -123,6 +127,24 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
       expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'devops'], value: false }])
     })
     expect(screen.getByRole('switch', { name: 'DevTools & Ops 研发运维组件包 (devops)' })).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(screen.getByRole('switch', { name: '金融投研与估值组件包 (finance)' }))
+    await waitFor(() => {
+      expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'finance'], value: false }])
+    })
+    expect(screen.getByRole('switch', { name: '金融投研与估值组件包 (finance)' })).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(screen.getByRole('switch', { name: '产品规划与交付组件包 (product)' }))
+    await waitFor(() => {
+      expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'product'], value: false }])
+    })
+    expect(screen.getByRole('switch', { name: '产品规划与交付组件包 (product)' })).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(screen.getByRole('switch', { name: 'AMC 不良资产处置组件包 (amc)' }))
+    await waitFor(() => {
+      expect(form.mutate).toHaveBeenCalledWith([{ op: 'set', path: ['packs', 'amc'], value: false }])
+    })
+    expect(screen.getByRole('switch', { name: 'AMC 不良资产处置组件包 (amc)' })).toHaveAttribute('aria-checked', 'false')
   })
 
   it('disables switches and shows 只读模式 notice when writable=false', () => {
@@ -132,7 +154,7 @@ describe('PluginSettings (`plugins.bundle.config`)', () => {
       value: {
         enabled: true,
         promptMode: 'progressive',
-        packs: { general: true, bi: true, devops: true },
+        packs: { general: true, bi: true, devops: true, finance: true, product: true, amc: true },
         showSourceToggle: false,
       },
     })

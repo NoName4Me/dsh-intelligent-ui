@@ -1,6 +1,6 @@
 {
   "name": "@dsh-iui/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Streaming Generative UI engine: catalog, prompt compiler, fault-tolerant JSX+state parser, safe AST evaluator, and React renderer",
   "type": "module",
   "main": "./dist/index.js",

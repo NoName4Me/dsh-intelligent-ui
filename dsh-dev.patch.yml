@@ -12,4 +12,7 @@
           general: true
           bi: true
           devops: true
+          finance: true
+          product: true
+          amc: true
         showSourceToggle: false

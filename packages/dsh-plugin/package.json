@@ -1,6 +1,6 @@
 {
   "name": "@jonge/dsh-intelligent-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenAI Intelligent UI–inspired streaming, pluggable Generative UI for DeepSeek Harness",
   "icon": "./icon.svg",
   "author": "NoName4Me",
@@ -69,8 +69,12 @@
   "devDependencies": {
     "@deepseek-ai/schemastery": "~3.19.0",
     "@dsh-iui/core": "workspace:*",
+    "@dsh-iui/viz": "workspace:*",
     "@dsh-iui/pack-general": "workspace:*",
     "@dsh-iui/pack-bi": "workspace:*",
-    "@dsh-iui/pack-devops": "workspace:*"
+    "@dsh-iui/pack-devops": "workspace:*",
+    "@dsh-iui/pack-finance": "workspace:*",
+    "@dsh-iui/pack-product": "workspace:*",
+    "@dsh-iui/pack-amc": "workspace:*"
   }
 }

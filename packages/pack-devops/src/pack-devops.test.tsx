@@ -64,6 +64,11 @@ describe('@dsh-iui/pack-devops', () => {
 
     expect(screen.getByText('650ms')).toBeInTheDocument()
     expect(screen.getByText('4.2%')).toBeInTheDocument()
+    // Clicking the node only opens the inline metrics panel; follow-up fires on explicit button click.
+    expect(onAction).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: '排查该服务' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
     expect(onAction).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'devops.inspect_service',

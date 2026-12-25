@@ -1,0 +1,960 @@
+/* @dsh-iui/pack-amc — Editorial Calm Distressed Assets & Special Situations styles
+ * Strictly scoped under .dsh-iui-amc-*, built on --dsh-iui-* tokens, tabular-nums,
+ * @container dsh-iui responsiveness, and light/dark compatibility.
+ */
+
+.dsh-iui-amc-card {
+  background: var(--dsh-iui-surface, #ffffff);
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  border-radius: var(--dsh-iui-radius-lg, 16px);
+  box-shadow: var(--dsh-iui-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dsh-iui-amc-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-subtitle {
+  font-size: 12px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  line-height: 1.45;
+}
+
+.dsh-iui-amc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-amc-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ── IcMemoHeader ───────────────────────────────────────────────────────── */
+.dsh-iui-amc-memo-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dsh-iui-amc-code {
+  font-family: var(--dsh-iui-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsh-iui-text-secondary, #475569);
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  padding: 2px 7px;
+  border-radius: var(--dsh-iui-radius-xs, 5px);
+}
+
+.dsh-iui-amc-confidential {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--dsh-iui-warning, #d97706);
+  background: var(--dsh-iui-warning-soft, rgba(245, 158, 11, 0.12));
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.dsh-iui-amc-memo-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-memo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dsh-iui-amc-stat {
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dsh-iui-amc-stat-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-amc-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-stat-sub {
+  font-size: 11px;
+  color: var(--dsh-iui-text-secondary, #475569);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-amc-irr-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.dsh-iui-amc-irr-pill {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: var(--dsh-iui-radius-xs, 5px);
+  font-variant-numeric: tabular-nums;
+  background: var(--dsh-iui-surface, #ffffff);
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-irr-pill strong {
+  margin-left: 3px;
+  font-weight: 700;
+}
+
+.dsh-iui-amc-irr-pill.is-down strong {
+  color: var(--dsh-iui-danger, #dc2626);
+}
+
+.dsh-iui-amc-irr-pill.is-base strong {
+  color: var(--dsh-iui-accent, #4d6bfe);
+}
+
+.dsh-iui-amc-irr-pill.is-up strong {
+  color: var(--dsh-iui-positive, #059669);
+}
+
+.dsh-iui-amc-footnote {
+  border-top: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-amc-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-amc-disclaimer {
+  line-height: 1.45;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+/* ── Shared KPI strip & Sliders ─────────────────────────────────────────── */
+.dsh-iui-amc-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dsh-iui-amc-kpi {
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dsh-iui-amc-kpi-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-amc-kpi-val {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-kpi-sub {
+  font-size: 10.5px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-iui-amc-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+}
+
+.dsh-iui-amc-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--dsh-iui-text-secondary, #475569);
+  min-width: 0;
+}
+
+.dsh-iui-amc-slider--inline {
+  padding: 8px 12px;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+}
+
+.dsh-iui-amc-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--dsh-iui-accent, #4d6bfe);
+  cursor: pointer;
+}
+
+.dsh-iui-amc-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-slider-head strong {
+  color: var(--dsh-iui-text, #0f172a);
+  font-weight: 650;
+}
+
+/* ── Shared Tables ──────────────────────────────────────────────────────── */
+.dsh-iui-amc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dsh-iui-amc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.dsh-iui-amc-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsh-iui-text-muted, #64748b);
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--dsh-iui-border, rgba(15, 23, 42, 0.11));
+  white-space: nowrap;
+}
+
+.dsh-iui-amc-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.075));
+  vertical-align: middle;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-table tbody tr {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.dsh-iui-amc-table tbody tr:hover {
+  background: var(--dsh-iui-hover, rgba(15, 23, 42, 0.045));
+}
+
+.dsh-iui-amc-table tbody tr.is-selected {
+  background: var(--dsh-iui-accent-soft, rgba(77, 107, 254, 0.1));
+}
+
+.dsh-iui-amc-table th.is-num,
+.dsh-iui-amc-table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dsh-iui-amc-table td.is-bold {
+  font-weight: 650;
+}
+
+.dsh-iui-amc-table td.is-pos {
+  color: var(--dsh-iui-positive, #059669);
+}
+
+.dsh-iui-amc-table td.is-neg {
+  color: var(--dsh-iui-danger, #dc2626);
+}
+
+.dsh-iui-amc-cell-primary {
+  font-weight: 600;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-cell-sub {
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted, #64748b);
+  line-height: 1.4;
+}
+
+.dsh-iui-amc-mini-bar {
+  height: 4px;
+  width: 100%;
+  min-width: 48px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface-muted, rgba(15, 23, 42, 0.06));
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.dsh-iui-amc-mini-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+/* ── DebtCollateralGraph ────────────────────────────────────────────────── */
+.dsh-iui-amc-legend-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dsh-iui-amc-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dsh-iui-amc-graph-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  padding: 10px;
+}
+
+.dsh-iui-amc-graph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 420px;
+}
+
+.dsh-iui-amc-graph-node {
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.dsh-iui-amc-graph-node:hover .dsh-iui-amc-graph-node-box {
+  stroke: var(--dsh-iui-accent, #4d6bfe);
+  stroke-width: 1.8;
+}
+
+.dsh-iui-amc-graph-edge {
+  transition: opacity 150ms ease;
+}
+
+.dsh-iui-amc-cycle-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--dsh-iui-warning, #d97706);
+}
+
+.dsh-iui-amc-detail {
+  padding: 10px 12px;
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dsh-iui-amc-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-detail-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-detail-kv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-detail-kv strong {
+  color: var(--dsh-iui-text, #0f172a);
+  font-weight: 600;
+}
+
+.dsh-iui-amc-edge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dsh-iui-amc-edge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  padding: 5px 8px;
+  background: var(--dsh-iui-surface, #ffffff);
+  border-radius: var(--dsh-iui-radius-xs, 5px);
+}
+
+.dsh-iui-amc-edge-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ── RecoveryWaterfall payout badges ────────────────────────────────────── */
+.dsh-iui-amc-payout-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dsh-iui-amc-payout-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-payout-badge strong {
+  color: var(--dsh-iui-text, #0f172a);
+  font-weight: 600;
+}
+
+.dsh-iui-amc-payout-ratio {
+  color: var(--dsh-iui-accent, #4d6bfe);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── JudicialTimeline ───────────────────────────────────────────────────── */
+.dsh-iui-amc-deadlines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dsh-iui-amc-deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  font-size: 12px;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+}
+
+.dsh-iui-amc-deadline.is-danger {
+  background: var(--dsh-iui-danger-soft, rgba(220, 38, 38, 0.1));
+  color: var(--dsh-iui-danger, #dc2626);
+}
+
+.dsh-iui-amc-deadline.is-warning {
+  background: var(--dsh-iui-warning-soft, rgba(245, 158, 11, 0.12));
+  color: var(--dsh-iui-warning, #d97706);
+}
+
+.dsh-iui-amc-deadline.is-positive {
+  background: var(--dsh-iui-positive-soft, rgba(16, 185, 129, 0.11));
+  color: var(--dsh-iui-positive, #059669);
+}
+
+.dsh-iui-amc-deadline-label {
+  font-weight: 500;
+}
+
+.dsh-iui-amc-deadline-date {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.dsh-iui-amc-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dsh-iui-amc-stage {
+  text-align: left;
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.dsh-iui-amc-stage:hover {
+  border-color: var(--dsh-iui-accent, #4d6bfe);
+}
+
+.dsh-iui-amc-stage.is-current,
+.dsh-iui-amc-stage.is-selected {
+  border-color: var(--dsh-iui-accent, #4d6bfe);
+  background: var(--dsh-iui-accent-soft, rgba(77, 107, 254, 0.09));
+}
+
+.dsh-iui-amc-stage.is-blocked {
+  border-color: var(--dsh-iui-danger, #dc2626);
+}
+
+.dsh-iui-amc-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dsh-iui-amc-stage-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface, #ffffff);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-stage-name {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-stage-meta {
+  font-size: 11px;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+.dsh-iui-amc-overdue {
+  color: var(--dsh-iui-danger, #dc2626);
+  font-weight: 600;
+}
+
+/* ── RestructuringCompare ───────────────────────────────────────────────── */
+.dsh-iui-amc-scenarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dsh-iui-amc-scenario {
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  transition: border-color 160ms ease;
+}
+
+.dsh-iui-amc-scenario.is-optimal {
+  border-color: var(--dsh-iui-positive, #059669);
+  background: var(--dsh-iui-positive-soft, rgba(16, 185, 129, 0.07));
+}
+
+.dsh-iui-amc-scenario.is-selected {
+  box-shadow: 0 0 0 2px var(--dsh-iui-accent-ring, rgba(77, 107, 254, 0.22));
+}
+
+.dsh-iui-amc-scenario-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-scenario-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-scenario-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dsh-iui-amc-scenario-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dsh-iui-amc-scenario-npv {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-terms {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  color: var(--dsh-iui-text-secondary, #475569);
+  line-height: 1.45;
+}
+
+.dsh-iui-amc-scenario-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+/* ── CollateralValuationCard ────────────────────────────────────────────── */
+.dsh-iui-amc-collateral-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dsh-iui-amc-collateral-item {
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dsh-iui-amc-collateral-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-collateral-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-val-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dsh-iui-amc-val-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 86px;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+}
+
+.dsh-iui-amc-val-label {
+  color: var(--dsh-iui-text-secondary, #475569);
+}
+
+.dsh-iui-amc-val-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface, #ffffff);
+  overflow: hidden;
+}
+
+.dsh-iui-amc-val-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 200ms ease;
+}
+
+.dsh-iui-amc-val-num {
+  text-align: right;
+  font-weight: 650;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-collateral-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── RecoveryCashflowMatrix ─────────────────────────────────────────────── */
+.dsh-iui-amc-segmented {
+  display: inline-flex;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-sm, 8px);
+  padding: 2px;
+  gap: 2px;
+}
+
+.dsh-iui-amc-seg-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dsh-iui-text-muted, #64748b);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dsh-iui-amc-seg-btn.is-active {
+  background: var(--dsh-iui-surface, #ffffff);
+  color: var(--dsh-iui-text, #0f172a);
+  box-shadow: var(--dsh-iui-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.06));
+}
+
+.dsh-iui-amc-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dsh-iui-amc-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  overflow: hidden;
+}
+
+.dsh-iui-amc-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 200ms ease;
+}
+
+.dsh-iui-amc-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dsh-iui-amc-chip {
+  border: 1px solid var(--dsh-iui-hairline, rgba(15, 23, 42, 0.08));
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  color: var(--dsh-iui-text-secondary, #475569);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dsh-iui-amc-chip.is-active {
+  background: var(--dsh-iui-accent-soft, rgba(77, 107, 254, 0.12));
+  border-color: var(--dsh-iui-accent, #4d6bfe);
+  color: var(--dsh-iui-accent, #4d6bfe);
+  font-weight: 600;
+}
+
+.dsh-iui-amc-channels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dsh-iui-amc-channel-card {
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: var(--dsh-iui-radius-md, 12px);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dsh-iui-amc-channel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.dsh-iui-amc-channel-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+.dsh-iui-amc-channel-val span {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--dsh-iui-text-muted, #64748b);
+}
+
+/* ── RiskAlertMatrix ────────────────────────────────────────────────────── */
+.dsh-iui-amc-risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dsh-iui-amc-risk-item {
+  border-left: 3px solid var(--dsh-iui-accent, #4d6bfe);
+  background: var(--dsh-iui-surface-subtle, #f6f7f9);
+  border-radius: 0 var(--dsh-iui-radius-md, 12px) var(--dsh-iui-radius-md, 12px) 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dsh-iui-amc-risk-item.is-critical {
+  border-left-color: var(--dsh-iui-danger, #dc2626);
+}
+
+.dsh-iui-amc-risk-item.is-high {
+  border-left-color: var(--dsh-iui-warning, #d97706);
+}
+
+.dsh-iui-amc-risk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-iui-amc-risk-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--dsh-iui-text, #0f172a);
+}
+
+/* ── Container queries (@container dsh-iui) ─────────────────────────────── */
+@container dsh-iui (max-width: 560px) {
+  .dsh-iui-amc-memo-grid,
+  .dsh-iui-amc-sliders,
+  .dsh-iui-amc-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dsh-iui-amc-kpi-row,
+  .dsh-iui-amc-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dsh-iui-amc-scenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container dsh-iui (max-width: 400px) {
+  .dsh-iui-amc-memo-grid,
+  .dsh-iui-amc-sliders,
+  .dsh-iui-amc-kpi-row,
+  .dsh-iui-amc-timeline,
+  .dsh-iui-amc-channels,
+  .dsh-iui-amc-scenario-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dsh-iui-amc-val-row {
+    grid-template-columns: 72px minmax(0, 1fr) 74px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-iui-amc-mini-bar > span,
+  .dsh-iui-amc-val-fill,
+  .dsh-iui-amc-progress-fill,
+  .dsh-iui-amc-graph-node,
+  .dsh-iui-amc-graph-edge,
+  .dsh-iui-amc-stage,
+  .dsh-iui-amc-scenario,
+  .dsh-iui-amc-chip,
+  .dsh-iui-amc-seg-btn {
+    transition: none;
+  }
+}

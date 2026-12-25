@@ -209,6 +209,39 @@ export function IntelligentUiFence({
       } else if (event.name === 'devops.run_step') {
         const payload = event.payload as { stepTitle?: string } | undefined
         setToast({ message: `等待审批执行：${payload?.stepTitle ?? 'Runbook 步骤'}`, tone: 'warn' })
+      } else if (event.name === 'finance.drilldown_ticker') {
+        const payload = event.payload as { label?: string; ticker?: string } | undefined
+        setToast({ message: `已选择下钻标的：${payload?.label ?? payload?.ticker ?? '标的'}`, tone: 'ok' })
+      } else if (event.name === 'finance.save_model_snapshot') {
+        const payload = event.payload as { modelName?: string } | undefined
+        setToast({ message: `等待审批保存快照：${payload?.modelName ?? '估值模型'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'finance.draft_rebalance_order') {
+        const payload = event.payload as { title?: string } | undefined
+        setToast({ message: `等待审批调仓草案：${payload?.title ?? '资产配置'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'product.export_prd_section') {
+        const payload = event.payload as { title?: string } | undefined
+        setToast({ message: `已导出 PRD 章节：${payload?.title ?? '决策矩阵'}`, tone: 'ok' })
+      } else if (event.name === 'product.create_issue') {
+        const payload = event.payload as { title?: string; opportunity?: string } | undefined
+        setToast({ message: `等待审批创建 Issue：${payload?.title ?? payload?.opportunity ?? '需求项'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'product.update_status') {
+        const payload = event.payload as { cardTitle?: string; toColumnId?: string } | undefined
+        setToast({ message: `等待审批变更状态：${payload?.cardTitle ?? '任务'} → ${payload?.toColumnId ?? ''}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'product.sync_roadmap') {
+        const payload = event.payload as { release?: string; taskLabel?: string; title?: string } | undefined
+        setToast({ message: `等待审批同步路线图：${payload?.release ?? payload?.taskLabel ?? payload?.title ?? '路线图'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'amc.inspect_asset') {
+        const payload = event.payload as { label?: string; id?: string } | undefined
+        setToast({ message: `已选择穿透排查资产：${payload?.label ?? payload?.id ?? '资产'}`, tone: 'ok' })
+      } else if (event.name === 'amc.escalate_risk') {
+        const payload = event.payload as { title?: string; stageLabel?: string } | undefined
+        setToast({ message: `等待审批升级风险：${payload?.title ?? payload?.stageLabel ?? '风险事项'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'amc.export_ic_memo') {
+        const payload = event.payload as { title?: string; scenarioName?: string } | undefined
+        setToast({ message: `等待审批导出投决备忘录：${payload?.title ?? payload?.scenarioName ?? '投决草案'}（未自动执行）`, tone: 'warn' })
+      } else if (event.name === 'amc.request_valuation_update') {
+        const payload = event.payload as { name?: string } | undefined
+        setToast({ message: `等待审批重估申请：${payload?.name ?? '抵押物'}（未自动执行）`, tone: 'warn' })
       } else if (event.name === 'dsh.followup') {
         setToast({ message: '已提交追问', tone: 'ok' })
       } else {

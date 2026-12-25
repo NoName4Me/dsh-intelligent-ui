@@ -12,16 +12,31 @@ import {
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
 import { devopsPack } from '@dsh-iui/pack-devops'
+import { financePack } from '@dsh-iui/pack-finance'
+import { productPack } from '@dsh-iui/pack-product'
+import { amcPack } from '@dsh-iui/pack-amc'
 import { PLAYGROUND_DATASETS, SCENARIOS } from './scenarios'
 
 type RightTab = 'preview' | 'prompt' | 'source'
 
-const SIMULATED_TOOLS = ['postgres_query', 'kubectl_logs', 'github_pr_diff'] as const
+const SIMULATED_TOOLS = [
+  'postgres_query',
+  'kubectl_logs',
+  'github_pr_diff',
+  'wind_quote',
+  'amc_collateral_check',
+  'linear_issues',
+] as const
+
+const DATASET_TITLES: Record<string, { title: string; source: string }> = {
+  q4_orders: { title: '2026 下半年大区渠道订单', source: 'playground:mock-warehouse' },
+  amc_retail_pool: { title: '2026Q4 个贷不良批量资产包（40 批次）', source: 'playground:amc-ledger' },
+}
 
 const DATASET_SUMMARIES: DatasetSummary[] = Object.entries(PLAYGROUND_DATASETS).map(([id, rows]) => ({
   id,
-  title: '2026 下半年大区渠道订单',
-  source: 'playground:mock-warehouse',
+  title: DATASET_TITLES[id]?.title ?? id,
+  source: DATASET_TITLES[id]?.source ?? 'playground:mock',
   dataAsOf: '2026-12-25T00:00:00Z',
   rowCount: rows.length,
   columns: inferDatasetColumns(rows),
@@ -33,6 +48,9 @@ export function App() {
     r.registerPack(generalPack, true)
     r.registerPack(biPack, true)
     r.registerPack(devopsPack, true)
+    r.registerPack(financePack, true)
+    r.registerPack(productPack, true)
+    r.registerPack(amcPack, true)
     return r
   }, [])
 
@@ -44,6 +62,9 @@ export function App() {
     general: true,
     bi: true,
     devops: true,
+    finance: true,
+    product: true,
+    amc: true,
   })
   const [promptMode, setPromptMode] = useState<PromptDisclosureMode>('progressive')
   const [routingQuery, setRoutingQuery] = useState('')
@@ -135,7 +156,7 @@ export function App() {
           <span className="pg-logo">◈</span>
           <div>
             <h1>DSH Intelligent UI Playground</h1>
-            <p>流式 JSX + 安全 AST 求值 + 可插拔 Domain Pack（General / BI / DevOps）</p>
+            <p>流式 JSX + 安全 AST 求值 + 6 大 Domain Pack（80 个原语）</p>
           </div>
         </div>
         <div className="pg-header-actions">
@@ -169,7 +190,7 @@ export function App() {
                 <input
                   type="text"
                   className="pg-routing-input"
-                  placeholder="模拟用户提问，如：查一下 Q4 留存 / 排查 P99 故障"
+                  placeholder="模拟提问：留存 / P99 / DCF / 不良债权"
                   value={routingQuery}
                   onChange={(e) => setRoutingQuery(e.target.value)}
                 />
@@ -225,6 +246,39 @@ export function App() {
               <span>
                 <strong>pack-devops</strong>
                 <small>DevTools &amp; Ops 运维包 (9 个组件)</small>
+              </span>
+            </label>
+            <label className="pg-switch-row">
+              <input
+                type="checkbox"
+                checked={packFlags.finance}
+                onChange={(e) => togglePack('finance', e.target.checked)}
+              />
+              <span>
+                <strong>pack-finance</strong>
+                <small>金融投研与估值包 (9 个组件)</small>
+              </span>
+            </label>
+            <label className="pg-switch-row">
+              <input
+                type="checkbox"
+                checked={packFlags.product}
+                onChange={(e) => togglePack('product', e.target.checked)}
+              />
+              <span>
+                <strong>pack-product</strong>
+                <small>产品规划与交付包 (8 个组件)</small>
+              </span>
+            </label>
+            <label className="pg-switch-row">
+              <input
+                type="checkbox"
+                checked={packFlags.amc}
+                onChange={(e) => togglePack('amc', e.target.checked)}
+              />
+              <span>
+                <strong>pack-amc</strong>
+                <small>AMC 不良资产处置包 (9 个组件)</small>
               </span>
             </label>
           </section>

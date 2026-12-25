@@ -21,6 +21,9 @@ import {
 import { generalPack } from '@dsh-iui/pack-general'
 import { biPack } from '@dsh-iui/pack-bi'
 import { devopsPack } from '@dsh-iui/pack-devops'
+import { financePack } from '@dsh-iui/pack-finance'
+import { productPack } from '@dsh-iui/pack-product'
+import { amcPack } from '@dsh-iui/pack-amc'
 import {
   DATASET_ROUTE_PATH,
   normalizeConfig,
@@ -65,7 +68,10 @@ export const Config = z.object({
     general: z.boolean().default(true).description('通用对话包（时间线、对比、计算器、Quiz、沙盒 HTML 等 31 个原语）'),
     bi: z.boolean().default(true).description('BI 数据分析包（KPI、双轴/散点图表、指标树、透视表、留存队列、子弹图、桑基图、归因卡片、明细表、SQL 下钻等 14 个原语）'),
     devops: z.boolean().default(true).description('DevTools & Ops 研发运维包（服务拓扑、链路瀑布、API 调试、日志诊断、文件树、Schema ERD、SLO、监控时序、Runbook 等 9 个原语）'),
-  }).default({ general: true, bi: true, devops: true }).description('领域组件包开关（关闭后对应提示词零 Token 开销）').volatile(),
+    finance: z.boolean().default(true).description('金融投研与估值包（K 线、DCF 敏感性矩阵、财务三表、资产配置、估值分位带、现金流折现、风险收益前沿、宏观日历、合规声明等 9 个原语）'),
+    product: z.boolean().default(true).description('产品规划与交付包（甘特图、加权决策矩阵、RICE 四象限、WIP 看板、OKR 树、用户旅程、发布门禁、RACI 矩阵等 8 个原语）'),
+    amc: z.boolean().default(true).description('AMC 不良资产处置包（投决摘要、债权担保穿透、双模式资产包 IRR 试算、清收瀑布、司法时效、债务重组对比、抵质押估值、清收矩阵、风险预警等 9 个原语）'),
+  }).default({ general: true, bi: true, devops: true, finance: true, product: true, amc: true }).description('领域组件包开关（关闭后对应提示词零 Token 开销）').volatile(),
   showSourceToggle: z.boolean().default(false).description('在组件右上角悬浮工具栏显示「源码」切换按钮（仅用于调试查看生成代码）').volatile(),
 })
 
@@ -183,6 +189,9 @@ export function apply(ctx: MinimalHostContext, config?: Partial<IntelligentUiHos
   ctx.effect(() => registry.registerPack(generalPack), 'intelligent-ui:pack-general')
   ctx.effect(() => registry.registerPack(biPack), 'intelligent-ui:pack-bi')
   ctx.effect(() => registry.registerPack(devopsPack), 'intelligent-ui:pack-devops')
+  ctx.effect(() => registry.registerPack(financePack), 'intelligent-ui:pack-finance')
+  ctx.effect(() => registry.registerPack(productPack), 'intelligent-ui:pack-product')
+  ctx.effect(() => registry.registerPack(amcPack), 'intelligent-ui:pack-amc')
   syncConfigToRegistry()
 
   const service: IntelligentUiService = {
@@ -306,7 +315,7 @@ export function apply(ctx: MinimalHostContext, config?: Partial<IntelligentUiHos
           name: 'intelligent_ui_activate_pack',
           host: 'independent',
           description:
-            'Load the full component schema and guidelines for a deferred Intelligent UI domain pack (e.g. "bi", "devops") into the current session.',
+            'Load the full component schema and guidelines for a deferred Intelligent UI domain pack (e.g. "bi", "devops", "finance", "product", "amc") into the current session.',
           parameters: {
             type: 'object',
             properties: {
@@ -432,6 +441,17 @@ export function apply(ctx: MinimalHostContext, config?: Partial<IntelligentUiHos
   })
 }
 
-export { generalPack, biPack, devopsPack, PackRegistry, compileSystemPrompt, DatasetStore, DATASET_ROUTE_PATH }
+export {
+  generalPack,
+  biPack,
+  devopsPack,
+  financePack,
+  productPack,
+  amcPack,
+  PackRegistry,
+  compileSystemPrompt,
+  DatasetStore,
+  DATASET_ROUTE_PATH,
+}
 export type { DomainPack }
 export type { CompilePromptContext, IntelligentUiConfigSnapshot, IntelligentUiService } from './shared.js'

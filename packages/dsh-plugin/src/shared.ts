@@ -15,6 +15,9 @@ export interface IntelligentUiConfigSnapshot {
     general: boolean
     bi: boolean
     devops: boolean
+    finance: boolean
+    product: boolean
+    amc: boolean
     [key: string]: boolean
   }
   showSourceToggle: boolean
@@ -27,6 +30,9 @@ export const DEFAULT_CONFIG: IntelligentUiConfigSnapshot = {
     general: true,
     bi: true,
     devops: true,
+    finance: true,
+    product: true,
+    amc: true,
   },
   showSourceToggle: false,
 }
@@ -64,6 +70,9 @@ export function normalizeConfig(config?: Partial<IntelligentUiHostConfig>): Inte
       general: rawPacks?.general ?? true,
       bi: rawPacks?.bi ?? true,
       devops: rawPacks?.devops ?? true,
+      finance: rawPacks?.finance ?? true,
+      product: rawPacks?.product ?? true,
+      amc: rawPacks?.amc ?? true,
       ...rawPacks,
     },
     showSourceToggle,

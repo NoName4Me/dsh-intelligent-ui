@@ -188,8 +188,7 @@ function ServiceTopologyView(props: {
   }, [props.nodes])
 
   const handleSelect = (node: TopoNode) => {
-    setSelectedId(node.id)
-    props.onInspect(node)
+    setSelectedId((prev) => (prev === node.id ? null : node.id))
   }
 
   return (
@@ -197,7 +196,7 @@ function ServiceTopologyView(props: {
       <div className="dsh-iui-ops-header">
         <div>
           <div className="dsh-iui-ops-title">{props.title ?? '服务依赖拓扑'}</div>
-          <div className="dsh-iui-ops-subtitle">点击任意节点查看指标并触发服务排查</div>
+          <div className="dsh-iui-ops-subtitle">点击任意节点查看指标，按需点击「排查该服务」发起追问</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {counts.healthy > 0 && (

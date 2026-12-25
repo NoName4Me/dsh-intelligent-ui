@@ -1,0 +1,28 @@
+{
+  "name": "@dsh-iui/pack-finance",
+  "version": "0.1.0",
+  "description": "Finance, equity research, valuation, portfolio allocation & compliance vertical UI pack for DeepSeek Harness",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": ["dist", "src/styles.css"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dsh-iui/core": "workspace:*",
+    "@dsh-iui/viz": "workspace:*",
+    "zod": "^3.24.2"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0"
+  }
+}

@@ -41,7 +41,7 @@ describe('@jonge/dsh-intelligent-ui Host plugin', () => {
     }
 
     let enabled = true
-    let packs = { general: true, bi: true, devops: true }
+    let packs = { general: true, bi: true, devops: true, finance: true, product: true, amc: true }
 
     apply(ctx, {
       enabled: { get: () => enabled },
@@ -60,38 +60,47 @@ describe('@jonge/dsh-intelligent-ui Host plugin', () => {
     expect(resolveText()).toContain('<Slider>')
     expect(resolveText()).toContain('<ServiceTopology>')
     expect(resolveText()).toContain('<Runbook>')
+    expect(resolveText()).toContain('<CandlestickChart>')
+    expect(resolveText()).toContain('<GanttChart>')
+    expect(resolveText()).toContain('<IcMemoHeader>')
 
     // Turn off BI pack dynamically
-    packs = { general: true, bi: false, devops: true }
+    packs = { general: true, bi: false, devops: true, finance: true, product: true, amc: true }
     for (const fn of listeners.get('loader/volatile-update') ?? []) fn()
-    expect(ctx.intelligentUi?.getEnabledPackIds()).toEqual(['general', 'devops'])
+    expect(ctx.intelligentUi?.getEnabledPackIds()).toEqual(['general', 'devops', 'finance', 'product', 'amc'])
     expect(resolveText()).not.toContain('<KpiGrid>')
     expect(resolveText()).toContain('<ServiceTopology>')
+    expect(resolveText()).toContain('<CandlestickChart>')
+    expect(resolveText()).toContain('<GanttChart>')
+    expect(resolveText()).toContain('<IcMemoHeader>')
     expect(resolveText()).toContain('<Slider>')
 
-    // Turn off DevOps pack dynamically
-    packs = { general: true, bi: false, devops: false }
+    // Turn off DevOps, Finance, Product, AMC dynamically
+    packs = { general: true, bi: false, devops: false, finance: false, product: false, amc: false }
     for (const fn of listeners.get('loader/volatile-update') ?? []) fn()
     expect(ctx.intelligentUi?.getEnabledPackIds()).toEqual(['general'])
     expect(resolveText()).not.toContain('<ServiceTopology>')
     expect(resolveText()).not.toContain('<Runbook>')
+    expect(resolveText()).not.toContain('<CandlestickChart>')
+    expect(resolveText()).not.toContain('<GanttChart>')
+    expect(resolveText()).not.toContain('<IcMemoHeader>')
     expect(resolveText()).toContain('<Slider>')
 
     // Register a custom third-party vertical pack via ctx.intelligentUi
-    const financePack = definePack({
-      id: 'finance',
-      name: 'Finance',
-      description: 'Valuation and cashflows',
+    const legalPack = definePack({
+      id: 'legal',
+      name: 'Legal Review',
+      description: 'Contract redlines and clause risk',
       version: '0.1.0',
       defaultEnabled: true,
-      priority: 40,
+      priority: 50,
       components: [],
-      promptGuidelines: ['Always cite dataAsOf timestamp.'],
+      promptGuidelines: ['Always cite contract clause number.'],
     })
-    const disposeFinance = ctx.intelligentUi!.registerPack(financePack)
-    expect(resolveText()).toContain('Always cite dataAsOf timestamp.')
-    disposeFinance()
-    expect(resolveText()).not.toContain('Always cite dataAsOf timestamp.')
+    const disposeLegal = ctx.intelligentUi!.registerPack(legalPack)
+    expect(resolveText()).toContain('Always cite contract clause number.')
+    disposeLegal()
+    expect(resolveText()).not.toContain('Always cite contract clause number.')
 
     // Disable entire feature
     enabled = false
@@ -152,7 +161,7 @@ describe('@jonge/dsh-intelligent-ui Host plugin', () => {
     apply(ctx, {
       enabled: true,
       promptMode: 'progressive',
-      packs: { general: true, bi: true, devops: true },
+      packs: { general: true, bi: true, devops: true, finance: true, product: true, amc: true },
       showSourceToggle: false,
     })
 
@@ -172,12 +181,44 @@ describe('@jonge/dsh-intelligent-ui Host plugin', () => {
           })
         : ''
 
-    // Default progressive prompt keeps general only and defers bi/devops
+    // Default progressive prompt keeps general only and defers all 5 vertical packs
     const p0 = resolveFor('s1', '今天天气不错')
     expect(p0).toContain('<Slider>')
     expect(p0).toContain('Available On-Demand Domain Packs')
     expect(p0).not.toContain('<MetricTree>')
     expect(p0).not.toContain('<ServiceTopology>')
+    expect(p0).not.toContain('<CandlestickChart>')
+    expect(p0).not.toContain('<GanttChart>')
+    expect(p0).not.toContain('<IcMemoHeader>')
+
+    // Keyword routing wakes finance, product, and amc individually
+    const pFin = resolveFor('s_fin', '帮我做一份 DCF 估值和 K 线分析')
+    expect(pFin).toContain('<CandlestickChart>')
+    expect(pFin).not.toContain('<GanttChart>')
+    expect(pFin).not.toContain('<IcMemoHeader>')
+
+    const pPrd = resolveFor('s_prd', '帮我排一个 Q4 甘特图 roadmap 和 RACI 矩阵')
+    expect(pPrd).toContain('<GanttChart>')
+    expect(pPrd).not.toContain('<CandlestickChart>')
+    expect(pPrd).not.toContain('<IcMemoHeader>')
+
+    const pAmc = resolveFor('s_amc', '分析这个对公不良资产包清收瀑布和续封风险')
+    expect(pAmc).toContain('<IcMemoHeader>')
+    expect(pAmc).not.toContain('<CandlestickChart>')
+    expect(pAmc).not.toContain('<GanttChart>')
+
+    // Tool-name sniffing wakes finance / product / amc
+    tools.set('wind_quote', { name: 'wind_quote' })
+    expect(resolveFor('s_tool', '继续')).toContain('<CandlestickChart>')
+    tools.delete('wind_quote')
+
+    tools.set('linear_issues', { name: 'linear_issues' })
+    expect(resolveFor('s_tool', '继续')).toContain('<GanttChart>')
+    tools.delete('linear_issues')
+
+    tools.set('amc_collateral_check', { name: 'amc_collateral_check' })
+    expect(resolveFor('s_tool', '继续')).toContain('<IcMemoHeader>')
+    tools.delete('amc_collateral_check')
 
     // Activate bi via tool for s1 only
     const actRes = await tools.get('intelligent_ui_activate_pack').execute(

@@ -7,9 +7,21 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkgJson = JSON.parse(await readFile(resolve(__dirname, 'package.json'), 'utf8'))
 const pluginId = pkgJson.name
 const coreCssPath = resolve(__dirname, '../core/src/styles.css')
+const vizCssPath = resolve(__dirname, '../viz/src/styles.css')
 const biCssPath = resolve(__dirname, '../pack-bi/src/styles.css')
 const devopsCssPath = resolve(__dirname, '../pack-devops/src/styles.css')
-const cssPaths = [coreCssPath, biCssPath, devopsCssPath]
+const financeCssPath = resolve(__dirname, '../pack-finance/src/styles.css')
+const productCssPath = resolve(__dirname, '../pack-product/src/styles.css')
+const amcCssPath = resolve(__dirname, '../pack-amc/src/styles.css')
+const cssPaths = [
+  coreCssPath,
+  vizCssPath,
+  biCssPath,
+  devopsCssPath,
+  financeCssPath,
+  productCssPath,
+  amcCssPath,
+]
 const isWatch = process.argv.includes('--watch')
 
 await mkdir(resolve(__dirname, 'lib'), { recursive: true })
