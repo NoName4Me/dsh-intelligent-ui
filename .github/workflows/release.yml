@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p packages/dsh-plugin/dist
-          pnpm --filter @jonge/dsh-intelligent-ui pack --pack-destination ./dist
+          pnpm --filter @jonge/dsh-intelligent-ui pack --pack-destination packages/dsh-plugin/dist
           TARBALL=$(ls packages/dsh-plugin/dist/*.tgz | head -n 1)
           echo "Inspecting ${TARBALL}"
           tar -xOf "${TARBALL}" package/package.json > /tmp/packed-pkg.json
